@@ -1,0 +1,12 @@
+// Cloudflare Workers 배포 설정
+// Pebble 폴더(웹사이트 파일)만 정적 사이트로 올립니다.
+// /about → about.html 처럼 주소에서 .html 없이도 열립니다.
+// (상담 신청 폼은 브라우저에서 구글 시트로 바로 보내므로 별도 서버가 필요 없습니다)
+{
+  "name": "lets-pebblous",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./Pebble",
+    "html_handling": "auto-trailing-slash"
+  }
+}

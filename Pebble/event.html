@@ -2,615 +2,717 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>WINTER MOOD STYLING | lets_pebblous</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>EVENT | lets_pebblous</title>
+  <meta name="description" content="lets_pebblous의 새로운 이벤트와 소식을 가장 먼저 만나 보세요.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="/site.css">
+  <script>document.documentElement.classList.add('js');</script>
+
   <style>
-    :root {
-      --primary: #4A6B82;
-      --primary-hover: #3b576b;
-      --dark: #1E1E22;
-      --bg: #F4F3F0;
-      --card-bg: #FFFFFF;
-      --border: #E6E4DF;
-      --text-sub: #7A7978;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: Pretendard, -apple-system, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--dark);
-      display: flex;
+    /* ========== LAYOUT ========== */
+    .event-hero { padding-bottom: 44px; }
+    .event-hero .wrap { max-width: 952px; }
+    .feed-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 540px) 300px;
+      gap: 64px;
       justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      min-height: 100dvh;
+      align-items: start;
     }
+    .feed-side { position: sticky; top: 100px; }
 
-    .smore-container {
-      width: 100%;
-      background: var(--card-bg);
+    /* ========== HIGHLIGHTS (필터) ========== */
+    .highlights {
       display: flex;
-      flex-direction: column;
-      position: relative;
-      overflow-x: hidden;
-      overflow-y: auto;
+      gap: 20px;
+      overflow-x: auto;
+      padding: 6px 4px 26px;
+      scrollbar-width: none;
     }
-
-    @media (min-width: 769px) {
-      body { padding: 40px 20px; }
-      .smore-container {
-        max-width: 580px;
-        min-height: 780px;
-        border-radius: 28px;
-        box-shadow: 0 16px 45px rgba(0,0,0,0.06);
-        border: 1px solid rgba(0,0,0,0.05);
-      }
-      .page-inner { padding: 40px 36px 36px; }
-    }
-
-    @media (max-width: 768px) {
-      .smore-container {
-        max-width: 100%;
-        min-height: 100vh;
-        min-height: 100dvh;
-        border-radius: 0;
-      }
-      .page-inner { padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); }
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 4px;
-      background: #EAE8E2;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-    .progress-bar {
-      width: 0%;
-      height: 100%;
-      background: var(--primary);
-      transition: width 0.35s ease;
-    }
-
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 16px 24px;
-      border-bottom: 1px solid rgba(0,0,0,0.04);
-      background: #fff;
-    }
-    .top-brand {
-      font-size: 0.95rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--primary);
-    }
-    .top-close {
-      text-decoration: none;
-      font-size: 0.85rem;
-      color: #999;
-      font-weight: 600;
-    }
-
-    .step-page {
-      display: none;
-      flex-direction: column;
-      flex: 1;
-      animation: smoreSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .step-page.active { display: flex; }
-
-    @keyframes smoreSlide {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .page-inner {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .cover-visual-grid {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 10px;
-      border-radius: 20px;
-      overflow: hidden;
-      margin-bottom: 24px;
-    }
-    .cover-visual-grid img {
-      width: 100%;
-      height: 190px;
-      object-fit: cover;
-      display: block;
-    }
-
-    .tag-badge {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--primary);
-      background: rgba(74, 107, 130, 0.1);
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-      width: fit-content;
-    }
-
-    .q-step-indicator {
-      font-size: 0.85rem;
-      font-weight: 800;
-      color: var(--primary);
-      margin-bottom: 8px;
-    }
-    .q-title {
-      font-size: 1.45rem;
-      font-weight: 800;
-      line-height: 1.4;
-      margin-bottom: 10px;
-      letter-spacing: -0.02em;
-    }
-    .q-sub {
-      font-size: 0.95rem;
-      color: var(--text-sub);
-      line-height: 1.5;
-      margin-bottom: 26px;
-    }
-
-    .img-select-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-    .img-card {
-      background: #FAFAFA;
-      border: 2px solid #EAE8E2;
-      border-radius: 18px;
-      overflow: hidden;
-      cursor: pointer;
-      position: relative;
-      transition: all 0.2s ease;
-    }
-    .img-card:hover { border-color: var(--primary); }
-    .img-card.selected {
-      border-color: var(--primary);
-      background: #F4F7F9;
-      box-shadow: 0 0 0 2px var(--primary);
-    }
-    .img-card img {
-      width: 100%;
-      height: 170px;
-      object-fit: cover;
-      display: block;
-    }
-    .img-card-info {
-      padding: 12px;
-    }
-    .img-card-info strong {
-      display: block;
-      font-size: 0.95rem;
-      color: #222;
-      margin-bottom: 2px;
-    }
-    .img-card-info span {
-      font-size: 0.8rem;
-      color: #777;
-    }
-    .check-icon {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      width: 24px;
-      height: 24px;
+    .highlights::-webkit-scrollbar { display: none; }
+    .hl { display: flex; flex-direction: column; align-items: center; gap: 9px; flex: none; }
+    .hl-ring {
+      width: 66px;
+      height: 66px;
       border-radius: 50%;
-      background: var(--primary);
-      color: #fff;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.8rem;
-      font-weight: bold;
+      display: grid;
+      place-items: center;
+      background: var(--paper);
+      box-shadow: 0 0 0 1px var(--line);
+      transition: box-shadow .25s var(--ease), transform .2s var(--ease);
     }
-    .img-card.selected .check-icon { display: flex; }
+    .hl:hover .hl-ring { transform: translateY(-2px); }
+    .hl-ring .pebble { width: 44%; aspect-ratio: 1.2; }
+    .hl em { font-style: normal; font-size: .78rem; font-weight: 600; color: var(--sub); }
+    .hl[aria-pressed="true"] .hl-ring { box-shadow: 0 0 0 2.5px var(--bg), 0 0 0 4.5px var(--pebble); }
+    .hl[aria-pressed="true"] em { color: var(--ink); }
 
-    .opt-list {
+    /* ========== POST ========== */
+    .post {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      overflow: hidden;
+      scroll-margin-top: 90px;
+    }
+    .post + .post { margin-top: 28px; }
+    .post.flash { animation: flash 1.6s var(--ease); }
+    @keyframes flash { 0%, 40% { box-shadow: 0 0 0 3px var(--pebble); } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+    .post-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+    .post-head .mark { width: 38px; height: 38px; }
+    .post-who { min-width: 0; line-height: 1.35; }
+    .post-who strong { display: block; font-size: .92rem; font-weight: 700; }
+    .post-who span { font-size: .76rem; color: var(--mute); }
+    .post-flags { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none; }
+    .pin { color: var(--mute); display: grid; }
+    .status { font-size: .72rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; white-space: nowrap; }
+    .status.open { background: var(--pebble-tint); color: var(--pebble-deep); }
+    .status.closed { background: var(--sand); color: var(--mute); }
+
+    /* media / carousel */
+    .media { position: relative; background: var(--sand); user-select: none; }
+    .track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .track::-webkit-scrollbar { display: none; }
+    .track img {
+      flex: 0 0 100%;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      scroll-snap-align: start;
+      -webkit-user-drag: none;
+    }
+    .count {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(29, 31, 32, .6);
+      color: #fff;
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .04em;
+    }
+    .nav {
+      position: absolute;
+      top: 50%;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, .92);
+      color: var(--ink);
+      transform: translateY(-50%);
+      opacity: 0;
+      transition: opacity .2s;
+      box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    }
+    .nav.prev { left: 10px; }
+    .nav.next { right: 10px; }
+    .media:hover .nav, .nav:focus-visible { opacity: 1; }
+    .nav[hidden] { display: none; }
+    @media (hover: none) { .nav { display: none; } }
+
+    .pop {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 92px;
+      color: #fff;
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 14px rgba(0,0,0,.25));
+    }
+    .pop.go { animation: pop .9s var(--ease); }
+    @keyframes pop {
+      0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+      20% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+      35% { transform: translate(-50%, -50%) scale(.95); }
+      70% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -60%) scale(1); opacity: 0; }
+    }
+
+    /* text card post */
+    .text-card {
+      position: relative;
+      aspect-ratio: 4 / 5;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-bottom: 20px;
+      justify-content: center;
+      padding: 0 11%;
+      overflow: hidden;
+      background: var(--pebble);
+      color: #fff;
     }
-    .opt-btn {
-      background: #fff;
-      border: 1.5px solid #EAE8E2;
-      border-radius: 16px;
-      padding: 18px 20px;
-      font-size: 0.98rem;
+    .text-card.theme-ink { background: var(--ink); }
+    .text-card.theme-sand { background: var(--sand); color: var(--ink); }
+    .text-card small {
+      position: absolute;
+      top: 9%;
+      left: 11%;
+      font-size: .7rem;
       font-weight: 600;
-      color: #333;
-      text-align: left;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      opacity: .7;
+    }
+    .text-card p {
+      position: relative;
+      z-index: 1;
+      font-size: clamp(1.35rem, 4.4vw, 1.8rem);
+      font-weight: 700;
+      line-height: 1.45;
+      letter-spacing: -.035em;
+      white-space: pre-line;
+    }
+    .text-card .pebble { position: absolute; box-shadow: inset -8px -10px 18px rgba(0,0,0,.2), inset 6px 7px 12px rgba(255,255,255,.18); }
+
+    /* actions */
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 8px 10px 4px;
+    }
+    .actions .left { display: flex; }
+    .actions .right { display: flex; justify-content: flex-end; }
+    .act {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--ink);
+      transition: transform .15s var(--ease), color .2s;
+    }
+    .act:hover { color: var(--pebble); }
+    .act:active { transform: scale(.88); }
+    .act svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+    .act.on { color: var(--pebble); }
+    .act.on svg { fill: currentColor; }
+    .act.on.like { animation: beat .35s var(--ease); }
+    @keyframes beat { 50% { transform: scale(1.2); } }
+    .dots { display: flex; gap: 5px; }
+    .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--sand-deep); transition: background .2s; }
+    .dots i.on { background: var(--pebble); }
+
+    /* body */
+    .post-body { padding: 4px 18px 20px; }
+    .post-title { font-size: 1.06rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.45; }
+    .caption {
+      margin-top: 6px;
+      font-size: .92rem;
+      line-height: 1.75;
+      color: var(--ink-soft);
+      white-space: pre-line;
+    }
+    .caption.clamp {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .more { margin-top: 2px; font-size: .88rem; font-weight: 500; color: var(--mute); }
+    .more:hover { color: var(--ink); }
+    .tags { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: .88rem; font-weight: 500; color: var(--pebble); }
+    .post-cta {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      border-radius: 14px;
+      background: var(--ink);
+      color: #fff;
+      font-size: .92rem;
+      font-weight: 600;
+      transition: background .2s;
+    }
+    .post-cta:hover { background: var(--pebble); }
+    .post-cta.disabled { background: var(--sand); color: var(--mute); pointer-events: none; }
+    .post-time { display: block; margin-top: 14px; font-size: .74rem; color: var(--mute); }
+
+    /* empty */
+    .empty {
+      padding: 72px 24px;
+      text-align: center;
+      border: 1px dashed var(--sand-deep);
+      border-radius: 22px;
+      color: var(--sub);
+    }
+    .empty .pebble { width: 64px; aspect-ratio: 1.2; margin: 0 auto 22px; }
+    .empty strong { display: block; color: var(--ink); font-size: 1.05rem; margin-bottom: 6px; }
+    .empty p { font-size: .92rem; }
+
+    /* ========== SIDEBAR ========== */
+    .side-card { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 22px; }
+    .side-card + .side-card { margin-top: 16px; }
+    .side-profile { display: flex; align-items: center; gap: 14px; }
+    .side-profile .mark { width: 56px; height: 56px; box-shadow: 0 0 0 2.5px var(--paper), 0 0 0 4px var(--pebble); }
+    .side-profile strong { display: block; font-size: .95rem; font-weight: 700; }
+    .side-profile span { display: block; font-size: .78rem; line-height: 1.5; color: var(--sub); }
+    .side-card .btn { width: 100%; height: 42px; margin-top: 18px; font-size: .86rem; }
+    .side-card h2 {
+      margin-bottom: 8px;
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: var(--sub);
+    }
+    .open-list { list-style: none; }
+    .open-list button {
       display: flex;
       justify-content: space-between;
       align-items: center;
-    }
-    .opt-btn:hover { border-color: var(--primary); background: #F8FAFB; }
-    .opt-btn.selected {
-      border-color: var(--primary);
-      background: #EFF4F7;
-      color: var(--primary);
-      font-weight: 700;
-    }
-
-    .input-box, .textarea-box {
+      gap: 12px;
       width: 100%;
-      padding: 16px 18px;
-      border: 1.5px solid #E0DED7;
-      border-radius: 16px;
-      font-size: 1rem;
-      margin-bottom: 16px;
-      outline: none;
-      background: #fff;
-      transition: border-color 0.2s;
-    }
-    .textarea-box { height: 110px; resize: none; line-height: 1.6; }
-    .input-box:focus, .textarea-box:focus { border-color: var(--primary); }
-
-    .nav-bar {
-      margin-top: auto;
-      padding-top: 20px;
-      display: flex;
-      gap: 10px;
-    }
-    .btn-main {
-      flex: 1;
-      background: var(--dark);
-      color: #fff;
-      padding: 18px;
-      border-radius: 18px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-      text-align: center;
-      text-decoration: none;
-      transition: background 0.2s;
-    }
-    .btn-main:hover { background: var(--primary); }
-    .btn-back {
-      background: #EAE8E2;
-      color: #666;
-      padding: 18px 22px;
-      border-radius: 18px;
-      font-size: 0.95rem;
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+      text-align: left;
+      font-size: .9rem;
       font-weight: 600;
-      border: none;
-      cursor: pointer;
+      line-height: 1.45;
     }
+    .open-list li:first-child button { border-top: 0; }
+    .open-list button:hover { color: var(--pebble); }
+    .open-list small { flex: none; font-size: .74rem; font-weight: 500; color: var(--mute); }
+    .open-list .none { padding: 10px 0 4px; font-size: .86rem; color: var(--mute); }
+    .side-links { margin-top: 18px; padding: 0 6px; font-size: .78rem; color: var(--mute); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+    .side-links a:hover { color: var(--ink); }
 
-    .notice-card {
-      background: #F4F6F7;
-      border-radius: 18px;
-      padding: 20px;
-      border: 1px solid #E0E7EC;
-      font-size: 0.92rem;
-      line-height: 1.8;
-      color: #444;
-      margin-bottom: 24px;
+    /* toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      z-index: 60;
+      padding: 12px 22px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      font-size: .88rem;
+      opacity: 0;
+      transform: translate(-50%, 16px);
+      pointer-events: none;
+      transition: opacity .25s var(--ease), transform .25s var(--ease);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 1000px) {
+      .event-hero .wrap { max-width: 608px; }
+      .feed-layout { grid-template-columns: minmax(0, 560px); }
+      .feed-side { display: none; }
+    }
+    @media (max-width: 768px) {
+      .event-hero { padding-bottom: 28px; }
+      .highlights { gap: 16px; padding-bottom: 20px; margin: 0 -20px; padding-left: 20px; padding-right: 20px; }
+      .hl-ring { width: 60px; height: 60px; }
+      .post { border-radius: 18px; }
+      .post + .post { margin-top: 20px; }
     }
   </style>
 </head>
 <body>
-  <div class="smore-container">
-    <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
-    
-    <div class="top-bar">
-      <span class="top-brand">lets_pebblous</span>
-      <a href="/" class="top-close">홈으로 ✕</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="pebblous 홈">
+        <img src="/logo-wordmark.png" alt="pebblous" width="1335" height="298">
+      </a>
+      <nav class="gnb" aria-label="주요 메뉴">
+        <a href="/">HOME</a>
+        <a href="/about">ABOUT</a>
+        <a href="/event" aria-current="page">EVENT</a>
+      </nav>
     </div>
+  </header>
 
-    <!-- 0. 인트로 커버 -->
-    <div class="step-page active" id="page0">
-      <div class="page-inner">
-        <div class="cover-visual-grid">
-          <img src="style_minimal.jpg" alt="winter mood" onerror="this.src='https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&q=80'">
-          <img src="style_casual.jpg" alt="winter look" onerror="this.src='https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=600&q=80'">
-        </div>
-
-        <span class="tag-badge">WINTER MOOD STYLING</span>
-        <h1 class="q-title">이번 겨울,<br>나만의 무드를 스타일링하다.</h1>
-        <p class="q-sub">단순한 제품 증정이 아닌, 나의 취향과 겨울 코디 고민을 해결해 드리는 1:1 온라인 맞춤 컨설팅 이벤트입니다.</p>
-
-        <div class="notice-card">
-          <p>🎁 <strong>선정 혜택:</strong> 1:1 온라인 겨울 스타일링 컨설팅 (5명)</p>
-          <p>✨ <strong>제공 내용:</strong> 개인 코디 3세트 + 맞춤 룩북 이미지 1장</p>
-        </div>
-
-        <div class="nav-bar">
-          <button class="btn-main" onclick="nextPage(1)">스타일링 신청하기 ➔</button>
-        </div>
+  <main>
+    <section class="page-hero event-hero">
+      <div class="wrap">
+        <p class="eyebrow dot">Event</p>
+        <h1 class="page-title">소식과 이벤트</h1>
+        <p class="lead">lets_pebblous의 새로운 이벤트와 소식을 이곳에서 가장 먼저 만나 보세요.</p>
       </div>
-    </div>
+    </section>
 
-    <!-- 1. 기본 인적사항 -->
-    <div class="step-page" id="page1">
-      <div class="page-inner">
-        <div class="q-step-indicator">Step 1 / 6</div>
-        <h2 class="q-title">이름 또는 인스타그램 계정을 알려주세요</h2>
-        <p class="q-sub">선정 발표 및 컨설팅 리포트 전달을 위해 활용됩니다.</p>
-
-        <label style="font-size:0.88rem; font-weight:700; color:#555; display:block; margin-bottom:6px;">이름 또는 인스타그램 계정 (@id) *</label>
-        <input type="text" id="custName" class="input-box" placeholder="예: 홍길동 또는 @lets_pebblous">
-
-        <label style="font-size:0.88rem; font-weight:700; color:#555; display:block; margin-bottom:6px;">연락처 (휴대폰 번호) *</label>
-        <input type="tel" id="custPhone" class="input-box" placeholder="010-0000-0000">
-
-        <div class="nav-bar">
-          <button class="btn-back" onclick="nextPage(0)">이전</button>
-          <button class="btn-main" onclick="validateStep1()">다음 ➔</button>
+    <div class="wrap feed-layout">
+      <div class="feed-col">
+        <div class="highlights" role="toolbar" aria-label="게시물 분류">
+          <button class="hl" type="button" data-filter="all" aria-pressed="true">
+            <span class="hl-ring"><span class="pebble" style="--c:var(--pebble)"></span></span><em>전체</em>
+          </button>
+          <button class="hl" type="button" data-filter="open" aria-pressed="false">
+            <span class="hl-ring"><span class="pebble s3" style="--c:#8FA6BD"></span></span><em>진행중</em>
+          </button>
+          <button class="hl" type="button" data-filter="EVENT" aria-pressed="false">
+            <span class="hl-ring"><span class="pebble s2" style="--c:var(--stone-6)"></span></span><em>이벤트</em>
+          </button>
+          <button class="hl" type="button" data-filter="COLLAB" aria-pressed="false">
+            <span class="hl-ring"><span class="pebble s5" style="--c:var(--stone-4)"></span></span><em>협업</em>
+          </button>
+          <button class="hl" type="button" data-filter="NEWS" aria-pressed="false">
+            <span class="hl-ring"><span class="pebble s4" style="--c:var(--stone-2)"></span></span><em>소식</em>
+          </button>
         </div>
+
+        <div class="feed" id="feed" aria-live="polite"></div>
       </div>
-    </div>
 
-    <!-- 2. 선호 스타일 선택 (이미지 4종) -->
-    <div class="step-page" id="page2">
-      <div class="page-inner">
-        <div class="q-step-indicator">Step 2 / 6</div>
-        <h2 class="q-title">평소 선호하는 스타일을 선택해주세요</h2>
-        <p class="q-sub">가장 마음에 드는 스타일 취향 카드를 하나 골라주세요.</p>
-
-        <div class="img-select-grid">
-          <div class="img-card" onclick="selectStyle(this, 'MINIMAL')">
-            <div class="check-icon">✓</div>
-            <img src="style_minimal.jpg" alt="MINIMAL" onerror="this.src='https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=400&q=80'">
-            <div class="img-card-info">
-              <strong>MINIMAL</strong>
-              <span>깔끔하고 절제된 스타일</span>
+      <aside class="feed-side" aria-label="lets_pebblous 소개">
+        <div class="side-card">
+          <div class="side-profile">
+            <div class="mark" aria-hidden="true"></div>
+            <div>
+              <strong>lets_pebblous</strong>
+              <span>각자의 모양대로 완성되는 패션 큐레이션</span>
             </div>
           </div>
-
-          <div class="img-card" onclick="selectStyle(this, 'CASUAL')">
-            <div class="check-icon">✓</div>
-            <img src="style_casual.jpg" alt="CASUAL" onerror="this.src='https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=400&q=80'">
-            <div class="img-card-info">
-              <strong>CASUAL</strong>
-              <span>편안하고 자연스러운 스타일</span>
-            </div>
-          </div>
-
-          <div class="img-card" onclick="selectStyle(this, 'FEMININE')">
-            <div class="check-icon">✓</div>
-            <img src="style_feminine.jpg" alt="FEMININE" onerror="this.src='https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=400&q=80'">
-            <div class="img-card-info">
-              <strong>FEMININE</strong>
-              <span>부드럽고 세련된 스타일</span>
-            </div>
-          </div>
-
-          <div class="img-card" onclick="selectStyle(this, 'STREET')">
-            <div class="check-icon">✓</div>
-            <img src="style_street.jpg" alt="STREET" onerror="this.src='https://images.unsplash.com/photo-1509631179647-0177331693ae?w=400&q=80'">
-            <div class="img-card-info">
-              <strong>STREET</strong>
-              <span>트렌디하고 개성 있는 스타일</span>
-            </div>
-          </div>
+          <a class="btn btn-pebble" href="https://www.instagram.com/lets_pebblous/" target="_blank" rel="noopener">Instagram 팔로우 <span class="arrow">↗</span></a>
         </div>
 
-        <div class="nav-bar">
-          <button class="btn-back" onclick="nextPage(1)">이전</button>
-          <button class="btn-main" onclick="validateStep2()">다음 ➔</button>
+        <div class="side-card">
+          <h2>진행 중인 이벤트</h2>
+          <ul class="open-list" id="openList"></ul>
         </div>
-      </div>
+
+        <p class="side-links">
+          <a href="/about">ABOUT</a>
+          <a href="/about#consulting">1:1 컨설팅</a>
+          <a href="https://ig.me/m/lets_pebblous" target="_blank" rel="noopener">협업 문의</a>
+        </p>
+      </aside>
     </div>
+  </main>
 
-    <!-- 3. 겨울 패션 고민점 -->
-    <div class="step-page" id="page3">
-      <div class="page-inner">
-        <div class="q-step-indicator">Step 3 / 6</div>
-        <h2 class="q-title">겨울 패션에서 가장 고민되는 점은?</h2>
-        <p class="q-sub">공감되는 항목을 선택하고 자세한 고민을 적어주세요. (복수 선택 가능)</p>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-        <div class="opt-list" id="worryList">
-          <div class="opt-btn" onclick="toggleMulti(this)"><span>부해 보이지 않는 슬림한 핏 연출</span><span>+</span></div>
-          <div class="opt-btn" onclick="toggleMulti(this)"><span>단조로운 블랙/그레이 아우터 탈피</span><span>+</span></div>
-          <div class="opt-btn" onclick="toggleMulti(this)"><span>보온성과 멋을 모두 챙기는 레이어드</span><span>+</span></div>
-          <div class="opt-btn" onclick="toggleMulti(this)"><span>체형 커버 및 실루엣 비율 개선</span><span>+</span></div>
-        </div>
-
-        <textarea id="worryDetail" class="textarea-box" placeholder="그 외 평소 고민되는 자리(출근룩, 데이트룩 등)나 구체적인 고민이 있다면 자유롭게 적어주세요."></textarea>
-
-        <div class="nav-bar">
-          <button class="btn-back" onclick="nextPage(2)">이전</button>
-          <button class="btn-main" onclick="nextPage(4)">다음 ➔</button>
-        </div>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <img src="/logo-wordmark.png" alt="pebblous" width="1335" height="298">
+        <p>각자의 모양대로 완성되는 패션 큐레이션<br>Fashion • Styling • Vintages</p>
       </div>
+      <nav class="footer-links" aria-label="바로가기">
+        <a href="/">HOME</a>
+        <a href="/about">ABOUT</a>
+        <a href="https://www.instagram.com/lets_pebblous/" target="_blank" rel="noopener">INSTAGRAM ↗</a>
+      </nav>
+      <p class="footer-copy">© lets_pebblous · Different Shapes of Pebbles</p>
     </div>
+  </footer>
 
-    <!-- 4. 자주 입는 컬러 & 원하는 무드 -->
-    <div class="step-page" id="page4">
-      <div class="page-inner">
-        <div class="q-step-indicator">Step 4 / 6</div>
-        <h2 class="q-title">자주 입는 컬러와 원하는 무드는?</h2>
-        <p class="q-sub">나만의 겨울 시그니처 톤을 조합해 드립니다.</p>
-
-        <label style="font-size:0.88rem; font-weight:700; color:#555; display:block; margin-bottom:6px;">자주 입는 컬러 *</label>
-        <input type="text" id="custColor" class="input-box" placeholder="예: 블랙, 차콜, 크림, 베이지, 카키, 네이비 등">
-
-        <label style="font-size:0.88rem; font-weight:700; color:#555; display:block; margin-bottom:6px;">이번 겨울 원하는 스타일링 무드 *</label>
-        <input type="text" id="custMood" class="input-box" placeholder="예: 단정하고 감각적인 오피스 룩, 편안하고 포근한 카페 룩 등">
-
-        <div class="nav-bar">
-          <button class="btn-back" onclick="nextPage(3)">이전</button>
-          <button class="btn-main" onclick="validateStep4()">다음 ➔</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 5. 중요 가치 & 참고 링크 -->
-    <div class="step-page" id="page5">
-      <div class="page-inner">
-        <div class="q-step-indicator">Step 5 / 6</div>
-        <h2 class="q-title">옷을 입을 때 가장 중요하게 생각하는 것은?</h2>
-        <p class="q-sub">컨설팅 시 가장 먼저 반영할 가치를 골라주세요.</p>
-
-        <div class="opt-list" id="valueList">
-          <div class="opt-btn" onclick="toggleMulti(this)"><span>핏 & 실루엣 (균형감 있는 라인)</span><span>+</span></div>
-          <div class="opt-btn" onclick="toggleMulti(this)"><span>소재감 & 텍스처 (고급스러운 원단감)</span><span>+</span></div>
-          <div class="opt-btn" onclick="toggleMulti(this)"><span>편안함 & 실용성 (움직임이 편한 착용감)</span><span>+</span></div>
-          <div class="opt-btn" onclick="toggleMulti(this)"><span>보온성 (추위를 막아주는 따뜻함)</span><span>+</span></div>
-        </div>
-
-        <label style="font-size:0.88rem; font-weight:700; color:#555; display:block; margin-bottom:6px;">참고하고 싶은 스타일 사진 링크 (선택)</label>
-        <input type="text" id="custRef" class="input-box" placeholder="인스타그램 게시물이나 핀터레스트 링크">
-
-        <div class="nav-bar">
-          <button class="btn-back" onclick="nextPage(4)">이전</button>
-          <button class="btn-main" id="submitBtn" onclick="submitForm()">신청 완료하기 ➔</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 6. 완료 화면 -->
-    <div class="step-page" id="page6">
-      <div class="page-inner" style="justify-content: center; text-align: center;">
-        <div style="font-size: 3.2rem; margin-bottom: 12px;">❄️</div>
-        <h2 class="q-title" style="margin-bottom: 8px;">신청서 접수가 완료되었습니다!</h2>
-        <p class="q-sub" id="resSummary" style="margin-bottom: 24px;"></p>
-
-        <div class="notice-card" style="text-align: left;">
-          <p>📅 <strong>선정 발표:</strong> 11일차 인스타그램 피드 및 개별 연락</p>
-          <p>🎁 <strong>컨설팅 결과물:</strong> 개인 코디 3세트 + 맞춤 룩북 이미지</p>
-        </div>
-
-        <div class="nav-bar">
-          <a href="/" class="btn-main">홈으로 돌아가기</a>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- 자바스크립트 전체 로직 (구글 스프레드시트 직결 연동) -->
+  <script src="/site.js"></script>
   <script>
-    // ⭐️ [필수] 구글 앱스 스크립트 웹앱 URL을 아래 큰따옴표 안에 넣어주세요!
-    const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbwFuTUKqUzAIPXca0WUeLb9TpXznvfAmAspYkRLl28GRphnsReIvl3uSRbKfXQBqAXv/exec";
+    /* ==================================================================
+       ✏️ 게시물 목록 — 새 이벤트/소식은 여기에 하나씩 추가하세요.
+       (순서는 상관없어요. pinned → 최신 날짜 순으로 자동 정렬됩니다)
 
-    let appData = {
-      name: '',
-      phone: '',
-      preferredStyle: '',
-      worries: [],
-      worryDetail: '',
-      color: '',
-      mood: '',
-      importances: [],
-      referenceUrl: ''
-    };
+       id        : 영문/숫자/하이픈으로 된 고유 이름 (공유 링크에 쓰여요)
+       date      : 'YYYY-MM-DD'
+       category  : 'EVENT'(이벤트) | 'COLLAB'(협업) | 'NEWS'(소식)
+       status    : 'open'(진행중) | 'closed'(종료) | '' (표시 안 함)
+       pinned    : true 면 맨 위에 고정
+       title     : 게시물 제목
+       images    : 이미지 경로 목록 — 여러 장이면 넘겨 보는 슬라이드가 돼요
+       card      : 이미지 대신 글 카드로 보여줄 때 { theme: 'pebble'|'ink'|'sand', label, text }
+       caption   : 본문 (줄바꿈 그대로 표시)
+       tags      : 해시태그 (# 없이)
+       link      : 버튼 { label, href } — 없으면 생략
+       instagram : 이 게시물의 인스타그램 주소 (댓글 아이콘에 연결, 선택)
 
-    function nextPage(step) {
-      document.querySelectorAll('.step-page').forEach(p => p.classList.remove('active'));
-      const target = document.getElementById('page' + step);
-      if (target) target.classList.add('active');
-      document.getElementById('progressBar').style.width = (step * (100 / 6)) + '%';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+       ※ 아래 3개는 디자인 확인용 예시예요. 내용·날짜·상태를 실제에 맞게 고쳐 주세요.
+       ================================================================== */
+    const POSTS = [
+      {
+        id: 'website-open',
+        date: '2026-12-06',
+        category: 'NEWS',
+        status: '',
+        title: 'lets_pebblous 웹사이트를 새롭게 열었어요',
+        card: { theme: 'pebble', label: 'Notice', text: 'Different Shapes\nof Pebbles\n\n웹사이트를\n새롭게 열었어요' },
+        caption: '페블러스의 이야기와 하는 일, 그리고 이벤트 소식을 이곳에서 한눈에 볼 수 있어요.\n앞으로 열리는 이벤트도 이 피드에서 가장 먼저 전해 드릴게요.',
+        tags: ['lets_pebblous', '페블러스'],
+        link: { label: '페블러스 이야기 보기', href: '/' },
+      },
+      {
+        id: 'winter-mood-styling',
+        date: '2026-11-19',
+        category: 'EVENT',
+        status: 'open',
+        pinned: true,
+        title: 'WINTER MOOD STYLING — 1:1 겨울 스타일링 컨설팅',
+        images: ['/style_minimal.jpg', '/style_casual.jpg', '/style_street.jpg'],
+        caption: '이번 겨울, 나만의 무드를 스타일링하다.\n단순한 제품 증정이 아닌, 나의 취향과 겨울 코디 고민을 해결해 드리는 1:1 온라인 맞춤 컨설팅 이벤트입니다.\n\n🎁 선정 혜택: 1:1 온라인 겨울 스타일링 컨설팅 (5명)\n✨ 제공 내용: 개인 코디 3세트 + 맞춤 룩북 이미지 1장',
+        tags: ['겨울코디', '스타일링', '1대1컨설팅', 'lets_pebblous'],
+        link: { label: '스타일링 신청하기', href: '/consulting' },
+      },
+      {
+        id: 'fashion-mbti',
+        date: '2026-10-19',
+        category: 'EVENT',
+        status: 'open',
+        title: '내 성향에 딱 맞는 패션 MBTI 알아보기',
+        images: ['/style_feminine.jpg', '/style_street.jpg'],
+        caption: '12문항 테스트로 알아보는 나의 패션 MBTI.\n옷 고르는 습관과 소비 취향으로 나만의 조약돌 룩을 찾아보세요.',
+        tags: ['패션MBTI', '스타일테스트', '조약돌룩'],
+        link: { label: '테스트 시작하기', href: '/test' },
+      },
+    ];
 
-    function validateStep1() {
-      const name = document.getElementById('custName').value.trim();
-      const phone = document.getElementById('custPhone').value.trim();
-      if (!name || !phone) {
-        alert('이름(계정)과 휴대폰 번호를 모두 입력해주세요!');
-        return;
+    /* ------------------------------------------------------------------ */
+    (function () {
+      const IG = 'https://www.instagram.com/lets_pebblous/';
+      const CATEGORY = { EVENT: '이벤트', COLLAB: '협업', NEWS: '소식' };
+      const feed = document.getElementById('feed');
+      const openList = document.getElementById('openList');
+      const toastEl = document.getElementById('toast');
+
+      const store = {
+        get(k) { try { return new Set(JSON.parse(localStorage.getItem(k) || '[]')); } catch (e) { return new Set(); } },
+        set(k, s) { try { localStorage.setItem(k, JSON.stringify([...s])); } catch (e) {} },
+      };
+      const liked = store.get('pebblous:liked');
+      const saved = store.get('pebblous:saved');
+
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+      const toDate = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+      function fmtDate(s) {
+        const d = toDate(s);
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const diff = Math.round((today - d) / 86400000);
+        if (diff === 0) return '오늘';
+        if (diff > 0 && diff < 7) return diff + '일 전';
+        return (d.getFullYear() === now.getFullYear() ? '' : d.getFullYear() + '년 ') + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
       }
-      appData.name = name;
-      appData.phone = phone;
-      nextPage(2);
-    }
+      const fullDate = (s) => { const d = toDate(s); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; };
 
-    function selectStyle(el, styleName) {
-      document.querySelectorAll('.img-card').forEach(c => c.classList.remove('selected'));
-      el.classList.add('selected');
-      appData.preferredStyle = styleName;
-    }
+      const ICON = {
+        heart: '<svg viewBox="0 0 24 24"><path d="M12 20.3s-7.6-4.6-9.4-9.3C1.3 7.6 3.5 4.3 7 4.3c2 0 3.7 1.1 5 2.9 1.3-1.8 3-2.9 5-2.9 3.5 0 5.7 3.3 4.4 6.7-1.8 4.7-9.4 9.3-9.4 9.3z"/></svg>',
+        comment: '<svg viewBox="0 0 24 24"><path d="M20.6 11.7a8.5 8.5 0 0 1-12.4 7.5l-4.7 1.3 1.4-4.5a8.5 8.5 0 1 1 15.7-4.3z"/></svg>',
+        share: '<svg viewBox="0 0 24 24"><path d="M21.5 3.5 10.3 14.2M21.5 3.5l-6.8 17-4.4-6.3-6.8-3.9 18-6.8z"/></svg>',
+        save: '<svg viewBox="0 0 24 24"><path d="M18.5 20.5 12 16l-6.5 4.5V4.6c0-.6.4-1.1 1-1.1h11c.6 0 1 .5 1 1.1z"/></svg>',
+        pin: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 4 3v2H6v-2l4-3-1-6zM12 15v6"/></svg>',
+        prev: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+        next: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+        popHeart: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.3s-7.6-4.6-9.4-9.3C1.3 7.6 3.5 4.3 7 4.3c2 0 3.7 1.1 5 2.9 1.3-1.8 3-2.9 5-2.9 3.5 0 5.7 3.3 4.4 6.7-1.8 4.7-9.4 9.3-9.4 9.3z"/></svg>',
+      };
 
-    function validateStep2() {
-      if (!appData.preferredStyle) {
-        alert('선호하는 스타일 카드를 1개 선택해주세요!');
-        return;
+      let toastTimer;
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2000);
       }
-      nextPage(3);
-    }
 
-    function toggleMulti(el) {
-      el.classList.toggle('selected');
-      const icon = el.querySelector('span:last-child');
-      if (icon) {
-        icon.innerText = el.classList.contains('selected') ? '✓' : '+';
+      const sorted = POSTS.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || toDate(b.date) - toDate(a.date));
+
+      function mediaHTML(p) {
+        if (p.card) {
+          const t = ['pebble', 'ink', 'sand'].includes(p.card.theme) ? p.card.theme : 'pebble';
+          return `<div class="media"><div class="text-card theme-${t}">
+              ${p.card.label ? `<small>${esc(p.card.label)}</small>` : ''}
+              <p>${esc(p.card.text)}</p>
+              <span class="pebble s3" style="--c:rgba(255,255,255,.16);width:46%;aspect-ratio:1.25;right:-12%;bottom:-8%" aria-hidden="true"></span>
+              <span class="pebble" style="--c:rgba(255,255,255,.1);width:18%;aspect-ratio:1.2;right:30%;bottom:10%" aria-hidden="true"></span>
+            </div><span class="pop" aria-hidden="true">${ICON.popHeart}</span></div>`;
+        }
+        const imgs = p.images || [];
+        if (!imgs.length) return '';
+        const many = imgs.length > 1;
+        return `<div class="media">
+            <div class="track" tabindex="0" aria-label="${esc(p.title)} 이미지${many ? ' (좌우로 넘겨 보기)' : ''}">
+              ${imgs.map((src, i) => `<img src="${esc(src)}" alt="${esc(p.title)} ${many ? i + 1 : ''}" loading="lazy" draggable="false">`).join('')}
+            </div>
+            ${many ? `<span class="count">1/${imgs.length}</span>
+              <button class="nav prev" type="button" aria-label="이전 이미지" hidden>${ICON.prev}</button>
+              <button class="nav next" type="button" aria-label="다음 이미지">${ICON.next}</button>` : ''}
+            <span class="pop" aria-hidden="true">${ICON.popHeart}</span>
+          </div>`;
       }
-    }
 
-    function validateStep4() {
-      const color = document.getElementById('custColor').value.trim();
-      const mood = document.getElementById('custMood').value.trim();
-      if (!color || !mood) {
-        alert('자주 입는 컬러와 원하는 무드를 입력해주세요!');
-        return;
+      function postHTML(p) {
+        const n = (p.images || []).length;
+        const status = p.status === 'open' ? '<span class="status open">진행중</span>'
+          : p.status === 'closed' ? '<span class="status closed">종료</span>' : '';
+        const cta = p.link
+          ? (p.status === 'closed'
+            ? `<span class="post-cta disabled">종료된 이벤트예요</span>`
+            : `<a class="post-cta" href="${esc(p.link.href)}">${esc(p.link.label)} <span aria-hidden="true">→</span></a>`)
+          : '';
+        return `<article class="post" id="${esc(p.id)}" data-id="${esc(p.id)}">
+            <header class="post-head">
+              <div class="mark" aria-hidden="true"></div>
+              <div class="post-who">
+                <strong>lets_pebblous</strong>
+                <span>${esc(CATEGORY[p.category] || '')}${p.category ? ' · ' : ''}${esc(fmtDate(p.date))}</span>
+              </div>
+              <div class="post-flags">
+                ${p.pinned ? `<span class="pin" title="고정됨" aria-label="고정된 게시물">${ICON.pin}</span>` : ''}
+                ${status}
+              </div>
+            </header>
+            ${mediaHTML(p)}
+            <div class="actions">
+              <div class="left">
+                <button class="act like ${liked.has(p.id) ? 'on' : ''}" type="button" aria-pressed="${liked.has(p.id)}" aria-label="좋아요">${ICON.heart}</button>
+                <a class="act" href="${esc(p.instagram || IG)}" target="_blank" rel="noopener" aria-label="인스타그램에서 댓글 남기기">${ICON.comment}</a>
+                <button class="act share" type="button" aria-label="공유하기">${ICON.share}</button>
+              </div>
+              <div class="dots" aria-hidden="true">${n > 1 ? Array.from({ length: n }, (_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('') : ''}</div>
+              <div class="right">
+                <button class="act save ${saved.has(p.id) ? 'on' : ''}" type="button" aria-pressed="${saved.has(p.id)}" aria-label="저장">${ICON.save}</button>
+              </div>
+            </div>
+            <div class="post-body">
+              <h2 class="post-title">${esc(p.title)}</h2>
+              ${p.caption ? `<p class="caption clamp">${esc(p.caption)}</p><button class="more" type="button" hidden>더 보기</button>` : ''}
+              ${p.tags && p.tags.length ? `<p class="tags">${p.tags.map((t) => `<span>#${esc(t)}</span>`).join('')}</p>` : ''}
+              ${cta}
+              <time class="post-time" datetime="${esc(p.date)}">${esc(fullDate(p.date))}</time>
+            </div>
+          </article>`;
       }
-      appData.color = color;
-      appData.mood = mood;
-      nextPage(5);
-    }
 
-    // 🚀 [구글 스프레드시트로 실시간 데이터 쏘기]
-    async function submitForm() {
-      appData.worries = Array.from(document.querySelectorAll('#worryList .opt-btn.selected')).map(el => el.querySelector('span:first-child').innerText);
-      appData.worryDetail = document.getElementById('worryDetail').value.trim();
-      appData.importances = Array.from(document.querySelectorAll('#valueList .opt-btn.selected')).map(el => el.querySelector('span:first-child').innerText);
-      appData.referenceUrl = document.getElementById('custRef').value.trim();
+      function toggle(btn, set, key, id, force) {
+        const on = force ?? !set.has(id);
+        on ? set.add(id) : set.delete(id);
+        store.set(key, set);
+        btn.classList.toggle('on', on);
+        btn.setAttribute('aria-pressed', on);
+        return on;
+      }
 
-      const btn = document.getElementById('submitBtn');
-      btn.innerText = '신청서 등록 중...';
-      btn.disabled = true;
+      async function share(p) {
+        const url = location.origin + '/event#' + p.id;
+        if (navigator.share) {
+          try { await navigator.share({ title: p.title + ' | lets_pebblous', url }); } catch (e) {}
+          return;
+        }
+        try { await navigator.clipboard.writeText(url); toast('링크를 복사했어요'); }
+        catch (e) { toast(url); }
+      }
 
-      try {
-        // 구글 웹앱 URL이 입력되어 있을 때 구글 시트로 직접 POST
-        if (GOOGLE_SHEET_URL && !GOOGLE_SHEET_URL.includes("여기에_구글")) {
-          await fetch(GOOGLE_SHEET_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              type: '겨울스타일링이벤트',
-              ...appData
-            })
+      function bind(el, p) {
+        const likeBtn = el.querySelector('.like');
+        likeBtn.addEventListener('click', () => {
+          if (toggle(likeBtn, liked, 'pebblous:liked', p.id)) toast('이 게시물을 좋아해요');
+        });
+        el.querySelector('.save').addEventListener('click', (e) => {
+          const on = toggle(e.currentTarget, saved, 'pebblous:saved', p.id);
+          toast(on ? '이 브라우저에 저장했어요' : '저장을 취소했어요');
+        });
+        el.querySelector('.share').addEventListener('click', () => share(p));
+
+        // 더블탭/더블클릭 좋아요
+        const media = el.querySelector('.media');
+        if (media) {
+          const pop = media.querySelector('.pop');
+          media.addEventListener('dblclick', (e) => {
+            if (e.target.closest('.nav')) return;
+            toggle(likeBtn, liked, 'pebblous:liked', p.id, true);
+            pop.classList.remove('go'); void pop.offsetWidth; pop.classList.add('go');
           });
         }
 
-        // 성공 화면 텍스트 바인딩 및 6단계(완료)로 이동
-        document.getElementById('resSummary').innerHTML = `
-          <strong>${appData.name}</strong>님의 <strong>[${appData.preferredStyle}]</strong> 무드 스타일링 신청서가 정상 전달되었습니다.
-        `;
-        nextPage(6);
-      } catch (err) {
-        console.error('전송 에러:', err);
-        // 에러가 나더라도 신청자 화면에는 완료 안내를 보여줍니다
-        nextPage(6);
+        // 캡션 더 보기
+        const cap = el.querySelector('.caption');
+        const more = el.querySelector('.more');
+        if (cap && more) {
+          requestAnimationFrame(() => {
+            if (cap.scrollHeight > cap.clientHeight + 2) more.hidden = false;
+            else cap.classList.remove('clamp');
+          });
+          more.addEventListener('click', () => { cap.classList.remove('clamp'); more.remove(); });
+        }
+
+        // 슬라이드
+        const track = el.querySelector('.track');
+        const count = el.querySelector('.count');
+        if (track && count) {
+          const total = track.children.length;
+          const prev = el.querySelector('.nav.prev');
+          const next = el.querySelector('.nav.next');
+          const dots = el.querySelectorAll('.dots i');
+          const update = () => {
+            const i = Math.round(track.scrollLeft / track.clientWidth);
+            count.textContent = (i + 1) + '/' + total;
+            dots.forEach((d, j) => d.classList.toggle('on', j === i));
+            prev.hidden = i === 0;
+            next.hidden = i === total - 1;
+          };
+          let raf;
+          track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
+          prev.addEventListener('click', () => track.scrollBy({ left: -track.clientWidth, behavior: 'smooth' }));
+          next.addEventListener('click', () => track.scrollBy({ left: track.clientWidth, behavior: 'smooth' }));
+          track.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') { e.preventDefault(); next.click(); }
+            if (e.key === 'ArrowLeft') { e.preventDefault(); prev.click(); }
+          });
+        }
       }
-    }
+
+      function render(filter) {
+        const list = sorted.filter((p) =>
+          filter === 'all' ? true : filter === 'open' ? p.status === 'open' : p.category === filter);
+        if (!list.length) {
+          feed.innerHTML = `<div class="empty">
+              <div class="pebble s3" style="--c:var(--sand-deep)" aria-hidden="true"></div>
+              <strong>아직 게시물이 없어요</strong>
+              <p>곧 새로운 소식으로 찾아올게요.</p>
+            </div>`;
+          return;
+        }
+        feed.innerHTML = list.map(postHTML).join('');
+        list.forEach((p) => bind(feed.querySelector(`[data-id="${CSS.escape(p.id)}"]`), p));
+      }
+
+      function setFilter(f) {
+        document.querySelectorAll('.hl').forEach((b) => b.setAttribute('aria-pressed', b.dataset.filter === f));
+        render(f);
+      }
+      document.querySelectorAll('.hl').forEach((b) => b.addEventListener('click', () => setFilter(b.dataset.filter)));
+
+      function focusPost(id) {
+        let el = document.getElementById(id);
+        if (!el) { setFilter('all'); el = document.getElementById(id); }
+        if (!el) return;
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+      }
+
+      // 사이드바: 진행 중인 이벤트
+      const open = sorted.filter((p) => p.status === 'open');
+      openList.innerHTML = open.length
+        ? open.map((p) => `<li><button type="button" data-go="${esc(p.id)}">${esc(p.title)}<small>${esc(fmtDate(p.date))}</small></button></li>`).join('')
+        : '<li class="none">지금은 진행 중인 이벤트가 없어요.</li>';
+      openList.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-go]');
+        if (b) focusPost(b.dataset.go);
+      });
+
+      render('all');
+      if (location.hash.length > 1) {
+        const id = decodeURIComponent(location.hash.slice(1));
+        setTimeout(() => focusPost(id), 150);
+      }
+    })();
   </script>
 </body>
 </html>

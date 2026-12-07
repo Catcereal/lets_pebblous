@@ -1,0 +1,277 @@
+/* ==========================================================
+   lets_pebblous — shared design system
+   HOME · ABOUT · EVENT 공통 스타일
+   브랜드 컬러는 로고에서 추출: ink #1D1F20 / pebble #516A84
+   ========================================================== */
+
+:root {
+  --ink: #1D1F20;
+  --ink-soft: #3A3C3E;
+  --pebble: #516A84;
+  --pebble-deep: #3F5469;
+  --pebble-tint: #E6EBF0;
+  --bg: #F5F4F0;
+  --paper: #FFFFFF;
+  --sand: #ECE8E0;
+  --sand-deep: #DED8CC;
+  --line: #E3DFD7;
+  --sub: #6B6964;
+  --mute: #9A978F;
+
+  /* stone palette — 서로 다른 조약돌 */
+  --stone-1: #DAD3C6;
+  --stone-2: #BDB5A8;
+  --stone-3: #8F928F;
+  --stone-4: #5E6266;
+  --stone-5: #2F3133;
+  --stone-6: #CDBFAC;
+  --stone-7: #E8E3D9;
+
+  --maxw: 1080px;
+  --radius: 22px;
+  --ease: cubic-bezier(.22, .61, .36, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.75;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+:focus-visible { outline: 2px solid var(--pebble); outline-offset: 3px; border-radius: 6px; }
+
+.wrap { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+/* PC에서만 보이는 줄바꿈 (원문 줄바꿈 유지, 모바일은 자연스럽게 흐르도록) */
+br.pc { display: none; }
+@media (min-width: 769px) { br.pc { display: inline; } }
+
+/* ---------- Header / GNB ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(245, 244, 240, .86);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+  border-bottom: 1px solid transparent;
+  transition: border-color .25s var(--ease);
+}
+.site-header.scrolled { border-bottom-color: var(--line); }
+
+.site-header .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 68px;
+}
+
+.brand { display: inline-flex; align-items: center; }
+.brand img { height: 22px; width: auto; }
+
+.gnb { display: flex; align-items: center; gap: 34px; }
+.gnb a {
+  position: relative;
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .2em;
+  padding: 8px 0 8px .2em; /* letter-spacing 꼬리 보정 */
+  color: var(--mute);
+  transition: color .2s var(--ease);
+}
+.gnb a:hover { color: var(--ink); }
+.gnb a[aria-current="page"] { color: var(--ink); }
+.gnb a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 7px;
+  height: 6px;
+  border-radius: 55% 45% 50% 50% / 60% 55% 45% 40%;
+  background: var(--pebble);
+  transform: translateX(-50%);
+}
+
+@media (max-width: 768px) {
+  .wrap { padding: 0 20px; }
+  .site-header .wrap { height: 58px; }
+  .brand img { height: 18px; }
+  .gnb { gap: 20px; }
+  .gnb a { font-size: .72rem; letter-spacing: .16em; padding-left: .16em; }
+}
+@media (max-width: 360px) {
+  .gnb { gap: 14px; }
+}
+
+/* ---------- Typography helpers ---------- */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .32em;
+  text-transform: uppercase;
+  color: var(--sub);
+}
+.eyebrow.dot::before {
+  content: "";
+  width: 8px;
+  height: 7px;
+  border-radius: 55% 45% 50% 50% / 60% 55% 45% 40%;
+  background: var(--pebble);
+  flex: none;
+}
+
+.h-section {
+  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.3;
+}
+
+.lead {
+  font-size: clamp(1.02rem, 1.6vw, 1.15rem);
+  color: var(--sub);
+  line-height: 1.85;
+}
+
+/* ---------- Sub page hero (ABOUT / EVENT) ---------- */
+.page-hero { padding: 96px 0 64px; }
+.page-title {
+  margin-top: 22px;
+  font-size: clamp(2rem, 4.6vw, 3.3rem);
+  font-weight: 700;
+  letter-spacing: -.045em;
+  line-height: 1.25;
+}
+.page-hero .lead { max-width: 600px; margin-top: 22px; }
+@media (max-width: 768px) {
+  .page-hero { padding: 64px 0 44px; }
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 26px;
+  border-radius: 999px;
+  font-size: .95rem;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  transition: background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease), transform .15s var(--ease);
+}
+.btn:active { transform: scale(.98); }
+.btn .arrow { transition: transform .2s var(--ease); }
+.btn:hover .arrow { transform: translateX(3px); }
+
+.btn-ink { background: var(--ink); color: #fff; }
+.btn-ink:hover { background: var(--pebble); }
+
+.btn-pebble { background: var(--pebble); color: #fff; }
+.btn-pebble:hover { background: var(--pebble-deep); }
+
+.btn-line { border: 1.5px solid var(--ink); color: var(--ink); }
+.btn-line:hover { background: var(--ink); color: #fff; }
+
+.btn-light { background: #fff; color: var(--ink); }
+.btn-light:hover { background: var(--sand); }
+
+/* ---------- Pebble shapes ---------- */
+.pebble {
+  border-radius: 58% 42% 52% 48% / 55% 58% 42% 45%;
+  background: var(--c, var(--stone-2));
+  box-shadow:
+    inset -7px -9px 16px rgba(0, 0, 0, .12),
+    inset 6px 7px 12px rgba(255, 255, 255, .28),
+    0 8px 14px -6px rgba(40, 36, 30, .18);
+}
+.pebble.s2 { border-radius: 46% 54% 40% 60% / 60% 45% 55% 40%; }
+.pebble.s3 { border-radius: 63% 37% 55% 45% / 45% 50% 50% 55%; }
+.pebble.s4 { border-radius: 50% 50% 38% 62% / 52% 62% 38% 48%; }
+.pebble.s5 { border-radius: 40% 60% 60% 40% / 58% 42% 58% 42%; }
+.pebble.s6 { border-radius: 55% 45% 45% 55% / 40% 55% 45% 60%; }
+
+/* 브랜드 마크 (로고 속 조약돌) — 아바타 등에 사용 */
+.mark {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid var(--line);
+  flex: none;
+}
+.mark::before {
+  content: "";
+  width: 46%;
+  height: 40%;
+  background: var(--pebble);
+  border-radius: 52% 48% 46% 54% / 56% 54% 46% 44%;
+}
+
+/* ---------- Scroll reveal ---------- */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity .8s var(--ease), transform .8s var(--ease);
+}
+.js .reveal.in { opacity: 1; transform: none; }
+
+/* ---------- Footer ---------- */
+.site-footer {
+  margin-top: 120px;
+  border-top: 1px solid var(--line);
+  padding: 56px 0 44px;
+}
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+}
+.footer-brand img { height: 20px; width: auto; margin-bottom: 14px; }
+.footer-brand p { font-size: .82rem; color: var(--sub); line-height: 1.7; }
+.footer-links { display: flex; gap: 22px; font-size: .78rem; font-weight: 600; letter-spacing: .16em; }
+.footer-links a { color: var(--sub); transition: color .2s; }
+.footer-links a:hover { color: var(--ink); }
+.footer-copy {
+  width: 100%;
+  margin-top: 8px;
+  font-size: .72rem;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+@media (max-width: 768px) {
+  .site-footer { margin-top: 90px; padding: 44px 0 36px; }
+  .footer-inner { flex-direction: column; align-items: flex-start; }
+  .footer-copy { letter-spacing: .16em; }
+}
+
+/* ---------- Motion preference ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js .reveal { opacity: 1; transform: none; }
+}

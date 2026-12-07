@@ -13,14 +13,11 @@ const GOOGLE_SHEET_WEBHOOK_URL = process.env.GOOGLE_SHEET_URL || "여기에_구�
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// 정적 파일 서빙
-app.use(express.static(__dirname));
-try {
-  fs.readdirSync(__dirname).forEach(file => {
-    const full = path.join(__dirname, file);
-    if (fs.statSync(full).isDirectory() && file !== 'node_modules') app.use(express.static(full));
-  });
-} catch (e) {}
+// 정적 파일 서빙 — 웹사이트 파일이 있는 Pebble 폴더만 공개합니다.
+// (프로젝트 루트나 다른 폴더를 공개하면 .git, server.js,
+//  winter_applications.json(신청자 명단)까지 주소만 알면 열려 버립니다)
+const PUBLIC_DIR = path.join(__dirname, 'Pebble');
+app.use(express.static(PUBLIC_DIR));
 
 function findFile(dir, target) {
   try {
@@ -80,10 +77,23 @@ app.get('/test', (req, res) => {
   res.send('test.html을 찾을 수 없습니다.');
 });
 
+app.get('/about', (req, res) => {
+  const f = findFile(__dirname, 'about.html');
+  if (f) return res.sendFile(f);
+  res.send('about.html을 찾을 수 없습니다.');
+});
+
 app.get('/event', (req, res) => {
   const f = findFile(__dirname, 'event.html');
   if (f) return res.sendFile(f);
   res.send('event.html을 찾을 수 없습니다.');
+});
+
+// 겨울 스타일링 컨설팅 신청 폼 (기존 /event 페이지를 옮김)
+app.get('/consulting', (req, res) => {
+  const f = findFile(__dirname, 'consulting.html');
+  if (f) return res.sendFile(f);
+  res.send('consulting.html을 찾을 수 없습니다.');
 });
 
 if (!fs.existsSync(DATA_FILE)) {

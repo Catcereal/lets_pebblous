@@ -1,0 +1,6 @@
+# 로컬 실행 중에 생기는 파일
+node_modules/
+.wrangler/
+
+# 로컬 서버(server.js)가 만드는 신청자 명단 — 개인정보라 올리지 않습니다
+winter_applications.json

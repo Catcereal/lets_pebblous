@@ -1,12 +1,24 @@
 // Cloudflare Workers 배포 설정
-// Pebble 폴더(웹사이트 파일)만 정적 사이트로 올립니다.
-// /about → about.html 처럼 주소에서 .html 없이도 열립니다.
-// (상담 신청 폼은 브라우저에서 구글 시트로 바로 보내므로 별도 서버가 필요 없습니다)
+// - Pebble 폴더(웹사이트 파일)는 정적 페이지로 그대로 올립니다.
+//   /about → about.html 처럼 주소에서 .html 없이도 열립니다.
+// - worker.js 는 패션 세미나 신청(/api/seminar)과
+//   신청 현황 표(/event-sheet)만 처리합니다.
+// - 신청 데이터는 Durable Object(SQLite)에 저장되어 별도 DB 설정이 필요 없습니다.
 {
   "name": "lets-pebblous",
+  "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./Pebble",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash"
-  }
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "SEMINAR", "class_name": "SeminarStore" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["SeminarStore"] }
+  ]
 }

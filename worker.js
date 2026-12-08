@@ -78,7 +78,7 @@ export default {
 async function apply(request, env) {
   const url = new URL(request.url);
   const origin = request.headers.get('Origin');
-  if (origin && new URL(origin).host !== url.host) return json({ ok: false, message: '잘못된 요청입니다.' }, 403);
+  if (origin && origin !== url.origin) return json({ ok: false, message: '잘못된 요청입니다.' }, 403);
   if (Number(request.headers.get('Content-Length') || 0) > 4096) return json({ ok: false, message: '요청이 너무 큽니다.' }, 413);
 
   let body;

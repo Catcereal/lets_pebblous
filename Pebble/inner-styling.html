@@ -327,10 +327,14 @@
   </div>
 
   <script>
-    const GOOGLE_SHEET_URL = "여기에_구글_웹앱_URL_붙여넣기";
+    // 결과는 이 사이트의 /api/inner-styling 에 저장되고, /eneagram-result (비밀번호)에서 볼 수 있어요.
+    const SAVE_URL = "/api/inner-styling";
+    const MAX_DATES = 20; // 서버(worker.js)의 MAX_DATES 와 같게
 
     // 날짜 기본값
-    const todayStr = new Date().toISOString().split('T')[0];
+    // 휴대폰의 현지 날짜 기준 (toISOString 은 UTC라 한국 오전 9시 전에는 어제 날짜가 나와요)
+    const now = new Date();
+    const todayStr = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().split('T')[0];
     const dateInput = document.getElementById('pickDate');
     dateInput.value = todayStr;
     dateInput.min = todayStr;
@@ -364,6 +368,10 @@
       if (selectedDates.includes(formatted)) {
         if (!silent) alert('이미 추가된 일정입니다.');
         return true;
+      }
+      if (selectedDates.length >= MAX_DATES) {
+        if (!silent) alert(`일정은 ${MAX_DATES}개까지 추가할 수 있어요.`);
+        return false;
       }
       selectedDates.push(formatted);
       renderDates();
@@ -533,6 +541,8 @@
       const name = document.getElementById('custName').value.trim();
       const phone = document.getElementById('custPhone').value.trim();
       if (!name || !phone) return alert('이름과 연락처를 입력해 주세요.');
+      if (name.length > 30) return alert('이름은 30자 이내로 입력해 주세요.');
+      if (!/^01[016789]\d{7,8}$/.test(phone.replace(/\D/g, ''))) return alert('연락처를 010-1234-5678 형식으로 입력해 주세요.');
 
       if (selectedDates.length === 0) {
         if (!addCustomDate(true)) return alert('스타일링 가능 날짜와 시간을 선택해 주세요.');
@@ -605,22 +615,29 @@
       document.getElementById('resStyleKeywords').innerText = profile.keywords;
       document.getElementById('resChosenDates').innerText = selectedDates.join('  ·  ');
 
-      if (GOOGLE_SHEET_URL && !GOOGLE_SHEET_URL.includes("여기에_구글")) {
-        const scoreStr = Object.entries(scores).map(([k, v]) => `${k}형:${v}`).join(', ');
-        fetch(GOOGLE_SHEET_URL, {
+      // 결과 저장 — 저장이 끝나야 결과 화면으로 넘어가요
+      const btn = document.querySelector('#step9 .btn-primary');
+      const label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '저장 중…';
+      try {
+        const res = await fetch(SAVE_URL, {
           method: 'POST',
-          mode: 'no-cors',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            type: '이너스타일링',
-            name: name,
-            phone: phone,
-            preferredStyle: profile.name,
-            worries: selectedDates,
-            color: scoreStr,
-            mood: profile.keywords
-          })
-        }).catch(e => console.error(e));
+          body: JSON.stringify({ name, phone, dates: selectedDates, scores })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          alert(data.message || '기록을 저장하지 못했어요. 잠시 후 [기록 완료]를 다시 눌러 주세요.');
+          if (data.field === 'name' || data.field === 'phone' || data.field === 'dates') goStep(0); // 답변은 그대로 남아 있어요
+          return;
+        }
+      } catch (e) {
+        alert('인터넷 연결을 확인한 뒤 [기록 완료]를 다시 눌러 주세요.');
+        return;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = label;
       }
 
       goStep('Result');

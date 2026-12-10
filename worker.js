@@ -4,43 +4,72 @@
 // 웹페이지(Pebble 폴더)는 Cloudflare가 그대로 내보내고,
 // 아래 주소만 이 코드가 처리합니다.
 //
-//   POST /api/seminar             패션 세미나 신청 저장
-//   GET  /event-sheet             신청 현황 표 (Fashion Seminar) — 비밀번호 필요
-//   GET  /event-sheet/csv         같은 표를 엑셀용 CSV 파일로 내려받기
-//   POST /event-sheet/login       비밀번호 확인
-//   POST /event-sheet/logout      로그아웃
-//   POST /event-sheet/delete      신청 정보 전체 삭제 (강연 후 파기)
+//   POST /api/seminar               패션 세미나 신청 저장
+//   POST /api/inner-styling         이너 스타일링 설문 결과 저장
 //
-// 🔒 /event-sheet 비밀번호는 코드가 아니라 Cloudflare에 'SHEET_PASSWORD' 라는
-//    Secret(비밀 값)으로 넣습니다. 설정 전에는 표가 열리지 않습니다.
+//   관리자 페이지 (비밀번호 필요)
+//   GET  /event-sheet               세미나 신청 현황 표 (Fashion Seminar)
+//   GET  /event-sheet/csv           같은 표를 엑셀용 CSV 파일로 내려받기
+//   GET  /eneagram-result           이너 스타일링 결과 표 (Inner Styling)
+//                                   — 아래로 내리면 50건씩 더 불러옵니다
+//   GET  /eneagram-result/rows      위 표가 쓰는 데이터 (JSON, 50건씩)
+//   GET  /eneagram-result/csv       같은 표를 CSV 파일로 내려받기
+//   POST <관리자 주소>/login         비밀번호 확인
+//   POST <관리자 주소>/logout        로그아웃
+//   POST <관리자 주소>/delete        표의 데이터 전체 삭제
+//
+// 🔒 비밀번호는 코드가 아니라 Cloudflare에 'SHEET_PASSWORD' 라는
+//    Secret(비밀 값)으로 넣습니다. 두 관리자 페이지가 같은 비밀번호를 쓰고,
+//    설정 전에는 열리지 않습니다.
 //    Cloudflare 대시보드 → Workers & Pages → lets-pebblous → Settings
 //    → Variables and Secrets → Add → Type: Secret, Name: SHEET_PASSWORD
 //
-// 신청 데이터는 Cloudflare Durable Object(SQLite)에
-// "Fashion Seminar" 라는 이름의 표로 저장됩니다.
+// 데이터는 Cloudflare Durable Object(SQLite) 한 곳에
+// "Fashion Seminar", "Inner Styling" 이라는 이름의 표로 저장됩니다.
 // ==========================================================
 import { DurableObject } from 'cloudflare:workers';
 
-const TABLE = 'Fashion Seminar';
+const SEMINAR = 'Fashion Seminar';
+const INNER = 'Inner Styling';
 const SEMINAR_YEAR = 2026; // 연령대 계산 기준 (강연 연도)
 
-const SESSION_COOKIE = 'pebblous_sheet';
 const SESSION_SECONDS = 12 * 60 * 60; // 로그인 유지 12시간
 const MAX_TRIES = 10;                 // 비밀번호를 이만큼 틀리면
 const LOCK_MS = 15 * 60 * 1000;       // 15분 동안 로그인 막기
+const PAGE_SIZE = 50;                 // /eneagram-result 에서 한 번에 불러오는 줄 수
+const MAX_DATES = 20;                 // 이너 스타일링 일정 개수 상한 (inner-styling.html 과 같게)
 
 const SIDO = [
   '서울', '경기', '인천', '부산', '대구', '광주', '대전', '울산', '세종',
   '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주', '해외·기타',
 ];
-const COLS = ['번호', '이름', '연락처', '출생연도', '거주지', '개인정보 동의', '신청일시'];
+const SEMINAR_COLS = ['번호', '이름', '연락처', '출생연도', '거주지', '개인정보 동의', '신청일시'];
+
+// 이너 스타일링 9가지 유형 — inner-styling.html 의 innerProfiles 와 이름·키워드를 같게 유지해 주세요
+const INNER_TYPES = {
+  1: { name: '정갈한 원칙의 조약돌', keywords: '테일러드 셋업, 정돈된 셔츠, 모노톤 컬러' },
+  2: { name: '온기를 품은 조약돌', keywords: '소프트 니트, 크림·베이지 톤, 유연한 실루엣' },
+  3: { name: '선명한 성취의 조약돌', keywords: '모던 블레이저, 와이드 슬랙스, 미니멀 액세서리' },
+  4: { name: '고유한 무드의 조약돌', keywords: '빈티지 텍스처, 딥 컬러 포인트, 레이어드' },
+  5: { name: '사유하는 통찰의 조약돌', keywords: '구조적인 코트, 차콜·네이비 톤, 실용적 디테일' },
+  6: { name: '단단한 신뢰의 조약돌', keywords: '타임리스 코트, 옥스퍼드 셔츠, 클래식 캐주얼' },
+  7: { name: '자유로운 유영의 조약돌', keywords: '스트리트 캐주얼, 컬러 포인트, 가벼운 아우터' },
+  8: { name: '흔들리지 않는 중심의 조약돌', keywords: '레더 재킷, 숄더 라인 아우터, 묵직한 모노톤' },
+  9: { name: '조화로운 안식의 조약돌', keywords: '루즈핏 니트, 어스(Earth) 톤, 내추럴 팬츠' },
+};
+const TYPE_NOS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const SCORE_COLS = TYPE_NOS.map((t) => `${t}형`); // 유형별 점수 (9문항 × 1~5점 = 9~45점)
+const INNER_COLS = ['번호', '이름', '연락처', '결과 유형', '스타일링 가능 일정', ...SCORE_COLS, '스타일 키워드', '신청일시'];
+const INNER_INSERT = ['이름', '연락처', '유형', '결과 유형', '스타일링 가능 일정', ...SCORE_COLS, '스타일 키워드', '신청일시'];
+// 날짜 칸 모양: 12.11(금) 19:00
+const DATE_RE = /^\d{1,2}\.\d{1,2}\([일월화수목금토]\) \d{2}:\d{2}(:\d{2})?$/;
 
 // ---------- 저장소 (Durable Object + SQLite) ----------
 export class SeminarStore extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
-    this.sql.exec(`CREATE TABLE IF NOT EXISTS "${TABLE}" (
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS "${SEMINAR}" (
       "번호"         INTEGER PRIMARY KEY,
       "이름"         TEXT NOT NULL,
       "연락처"       TEXT NOT NULL UNIQUE,
@@ -49,17 +78,29 @@ export class SeminarStore extends DurableObject {
       "개인정보 동의" TEXT NOT NULL,
       "신청일시"     TEXT NOT NULL
     )`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS "${INNER}" (
+      "번호"              INTEGER PRIMARY KEY,
+      "이름"              TEXT NOT NULL,
+      "연락처"            TEXT NOT NULL UNIQUE,
+      "유형"              INTEGER NOT NULL,
+      "결과 유형"          TEXT NOT NULL,
+      "스타일링 가능 일정"  TEXT NOT NULL,
+      ${SCORE_COLS.map((c) => `"${c}" INTEGER NOT NULL`).join(',\n      ')},
+      "스타일 키워드"       TEXT NOT NULL,
+      "신청일시"           TEXT NOT NULL
+    )`);
     // 비밀번호 무차별 대입을 막기 위한 실패 기록
     this.sql.exec(`CREATE TABLE IF NOT EXISTS login_attempts (
       ip TEXT PRIMARY KEY, tries INTEGER NOT NULL, first_at INTEGER NOT NULL
     )`);
   }
 
+  // --- Fashion Seminar ---
   add(e) {
-    const dup = this.sql.exec(`SELECT 1 FROM "${TABLE}" WHERE "연락처" = ?`, e.phone).toArray();
+    const dup = this.sql.exec(`SELECT 1 FROM "${SEMINAR}" WHERE "연락처" = ?`, e.phone).toArray();
     if (dup.length) return { ok: false, reason: 'duplicate' };
     this.sql.exec(
-      `INSERT INTO "${TABLE}" ("이름", "연락처", "출생연도", "거주지", "개인정보 동의", "신청일시")
+      `INSERT INTO "${SEMINAR}" ("이름", "연락처", "출생연도", "거주지", "개인정보 동의", "신청일시")
        VALUES (?, ?, ?, ?, ?, ?)`,
       e.name, e.phone, e.birthYear, e.region, e.consent, e.createdAt,
     );
@@ -67,14 +108,51 @@ export class SeminarStore extends DurableObject {
   }
 
   list() {
-    return this.sql.exec(`SELECT * FROM "${TABLE}" ORDER BY "번호"`).toArray();
+    return this.sql.exec(`SELECT * FROM "${SEMINAR}" ORDER BY "번호"`).toArray();
   }
 
   clear() {
-    this.sql.exec(`DELETE FROM "${TABLE}"`);
+    this.sql.exec(`DELETE FROM "${SEMINAR}"`);
     return { ok: true };
   }
 
+  // --- Inner Styling ---
+  // 같은 연락처로 다시 하면 예전 기록을 지우고 새 결과로 바꿉니다.
+  innerAdd(e) {
+    return this.ctx.storage.transactionSync(() => {
+      const replaced = this.sql.exec(`SELECT 1 FROM "${INNER}" WHERE "연락처" = ?`, e.phone).toArray().length > 0;
+      this.sql.exec(`DELETE FROM "${INNER}" WHERE "연락처" = ?`, e.phone);
+      this.sql.exec(
+        `INSERT INTO "${INNER}" (${INNER_INSERT.map((c) => `"${c}"`).join(', ')})
+         VALUES (${INNER_INSERT.map(() => '?').join(', ')})`,
+        e.name, e.phone, e.type, e.typeName, e.dates, ...e.scores, e.keywords, e.createdAt,
+      );
+      return { ok: true, replaced };
+    });
+  }
+
+  // 최신 순으로 limit 줄. before 를 주면 그 번호보다 앞선(오래된) 기록부터.
+  innerPage(before, limit) {
+    const rows = before > 0
+      ? this.sql.exec(`SELECT * FROM "${INNER}" WHERE "번호" < ? ORDER BY "번호" DESC LIMIT ?`, before, limit + 1).toArray()
+      : this.sql.exec(`SELECT * FROM "${INNER}" ORDER BY "번호" DESC LIMIT ?`, limit + 1).toArray();
+    return { rows: rows.slice(0, limit), more: rows.length > limit };
+  }
+
+  innerStats() {
+    return this.sql.exec(`SELECT "유형" AS t, COUNT(*) AS n FROM "${INNER}" GROUP BY "유형"`).toArray();
+  }
+
+  innerAll() {
+    return this.sql.exec(`SELECT * FROM "${INNER}" ORDER BY "번호"`).toArray();
+  }
+
+  innerClear() {
+    this.sql.exec(`DELETE FROM "${INNER}"`);
+    return { ok: true };
+  }
+
+  // --- 로그인 실패 기록 ---
   loginAllowed(ip) {
     const r = this.sql.exec('SELECT tries, first_at FROM login_attempts WHERE ip = ?', ip).toArray()[0];
     return !(r && r.tries >= MAX_TRIES && Date.now() - r.first_at < LOCK_MS);
@@ -97,6 +175,41 @@ export class SeminarStore extends DurableObject {
 
 const store = (env) => env.SEMINAR.get(env.SEMINAR.idFromName('fashion-seminar-2026-12-11'));
 
+// ---------- 관리자 페이지 목록 ----------
+const AREAS = [
+  {
+    base: '/event-sheet',
+    cookie: 'pebblous_sheet',
+    key: 'event-sheet',
+    title: 'Fashion Seminar',
+    intro: '신청 현황은 관리자만 볼 수 있어요.',
+    clear: (s) => s.clear(),
+    async view(path, url, s) {
+      if (path === '/event-sheet') return html(sheetPage(await s.list(), url.searchParams.has('deleted')));
+      if (path === '/event-sheet/csv') return csv(SEMINAR_COLS, await s.list(), 'fashion-seminar.csv');
+      return null;
+    },
+  },
+  {
+    base: '/eneagram-result',
+    cookie: 'pebblous_inner',
+    key: 'eneagram-result',
+    title: 'Inner Styling',
+    intro: '이너 스타일링 결과는 관리자만 볼 수 있어요.',
+    clear: (s) => s.innerClear(),
+    async view(path, url, s) {
+      if (path === '/eneagram-result') return html(innerPage(await s.innerStats(), url.searchParams.has('deleted')));
+      if (path === '/eneagram-result/rows') {
+        const before = Number(url.searchParams.get('before'));
+        const { rows, more } = await s.innerPage(Number.isInteger(before) && before > 0 ? before : 0, PAGE_SIZE);
+        return privateJson({ ok: true, rows: rows.map(innerRowOut), next: more ? rows[rows.length - 1]['번호'] : null });
+      }
+      if (path === '/eneagram-result/csv') return csv(INNER_COLS, await s.innerAll(), 'inner-styling.csv', innerCell);
+      return null;
+    },
+  },
+];
+
 // ---------- 라우팅 ----------
 export default {
   async fetch(request, env) {
@@ -105,21 +218,25 @@ export default {
 
     if (path === '/api/seminar') {
       if (request.method !== 'POST') return json({ ok: false, message: '잘못된 요청입니다.' }, 405);
-      return apply(request, env);
+      return applySeminar(request, env);
+    }
+    if (path === '/api/inner-styling') {
+      if (request.method !== 'POST') return json({ ok: false, message: '잘못된 요청입니다.' }, 405);
+      return applyInner(request, env);
     }
     if (path === '/event-sheet.csv') return redirect('/event-sheet/csv');
-    if (path === '/event-sheet' || path.startsWith('/event-sheet/')) return eventSheet(request, env, path);
+    for (const area of AREAS) {
+      if (path === area.base || path.startsWith(`${area.base}/`)) return adminArea(request, env, url, path, area);
+    }
     return env.ASSETS.fetch(request);
   },
 };
 
-// ---------- 신청 저장 ----------
-async function apply(request, env) {
+// ---------- 세미나 신청 저장 ----------
+async function applySeminar(request, env) {
   if (!sameOrigin(request)) return json({ ok: false, message: '잘못된 요청입니다.' }, 403);
-  if (Number(request.headers.get('Content-Length') || 0) > 4096) return json({ ok: false, message: '요청이 너무 큽니다.' }, 413);
-
-  let body;
-  try { body = await request.json(); } catch { return json({ ok: false, message: '잘못된 요청입니다.' }, 400); }
+  const body = await readJson(request);
+  if (body instanceof Response) return body;
   if (body.website) return json({ ok: true }); // 스팸 봇용 숨은 칸
 
   const name = String(body.name ?? '').trim().replace(/\s+/g, ' ');
@@ -129,19 +246,15 @@ async function apply(request, env) {
   const sigungu = String(body.sigungu ?? '').trim().replace(/\s+/g, ' ');
 
   if (!name || name.length > 30) return json({ ok: false, field: 'name', message: '이름을 확인해 주세요.' }, 400);
-  if (!/^01[016789]\d{7,8}$/.test(digits)) return json({ ok: false, field: 'phone', message: '연락처를 010-1234-5678 형식으로 입력해 주세요.' }, 400);
+  if (!phoneOk(digits)) return json({ ok: false, field: 'phone', message: '연락처를 010-1234-5678 형식으로 입력해 주세요.' }, 400);
   if (!Number.isInteger(birthYear) || birthYear < 1930 || birthYear > SEMINAR_YEAR - 10) return json({ ok: false, field: 'birthYear', message: '출생연도를 선택해 주세요.' }, 400);
   if (!SIDO.includes(sido)) return json({ ok: false, field: 'sido', message: '거주지(시·도)를 선택해 주세요.' }, 400);
   if (!sigungu || sigungu.length > 20) return json({ ok: false, field: 'sigungu', message: '거주지(시·군·구)를 입력해 주세요.' }, 400);
   if (body.consent !== true) return json({ ok: false, field: 'consent', message: '개인정보 수집·이용에 동의해 주세요.' }, 400);
 
-  const phone = digits.length === 11
-    ? `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`
-    : `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
-
   const result = await store(env).add({
     name,
-    phone,
+    phone: formatPhone(digits),
     birthYear,
     region: `${sido} ${sigungu}`,
     consent: '동의',
@@ -151,81 +264,133 @@ async function apply(request, env) {
   return json({ ok: true });
 }
 
-// ---------- /event-sheet (비밀번호 보호) ----------
-async function eventSheet(request, env, path) {
-  const password = env.SHEET_PASSWORD;
-  if (!password) return html(notConfiguredPage(), 503);
+// ---------- 이너 스타일링 결과 저장 ----------
+async function applyInner(request, env) {
+  if (!sameOrigin(request)) return json({ ok: false, message: '잘못된 요청입니다.' }, 403);
+  const body = await readJson(request);
+  if (body instanceof Response) return body;
 
+  const name = String(body.name ?? '').trim().replace(/\s+/g, ' ');
+  const digits = String(body.phone ?? '').replace(/\D/g, '');
+  const dates = Array.isArray(body.dates) ? [...new Set(body.dates.map((d) => String(d).trim()))] : [];
+  const scores = TYPE_NOS.map((t) => Number(body.scores?.[t]));
+
+  if (!name || name.length > 30) return json({ ok: false, field: 'name', message: '이름을 확인해 주세요.' }, 400);
+  if (!phoneOk(digits)) return json({ ok: false, field: 'phone', message: '연락처를 010-1234-5678 형식으로 입력해 주세요.' }, 400);
+  if (!dates.length || dates.length > MAX_DATES || !dates.every((d) => DATE_RE.test(d))) {
+    return json({ ok: false, field: 'dates', message: '스타일링 가능 일정을 확인해 주세요.' }, 400);
+  }
+  if (!scores.every((n) => Number.isInteger(n) && n >= 9 && n <= 45)) {
+    return json({ ok: false, field: 'scores', message: '설문 점수가 올바르지 않아요. 처음부터 다시 진행해 주세요.' }, 400);
+  }
+
+  // 가장 높은 점수의 유형 (같은 점수면 번호가 작은 쪽) — inner-styling.html 과 같은 규칙
+  const type = scores.indexOf(Math.max(...scores)) + 1;
+  await store(env).innerAdd({
+    name,
+    phone: formatPhone(digits),
+    type,
+    typeName: INNER_TYPES[type].name,
+    dates: dates.join(' · '),
+    scores,
+    keywords: INNER_TYPES[type].keywords,
+    createdAt: kstNow(),
+  });
+  return json({ ok: true });
+}
+
+async function readJson(request) {
+  const text = await request.text().catch(() => '');
+  if (text.length > 4096) return json({ ok: false, message: '요청이 너무 큽니다.' }, 413);
+  try {
+    const body = JSON.parse(text);
+    if (body && typeof body === 'object' && !Array.isArray(body)) return body;
+  } catch { /* 아래에서 처리 */ }
+  return json({ ok: false, message: '잘못된 요청입니다.' }, 400);
+}
+
+const phoneOk = (digits) => /^01[016789]\d{7,8}$/.test(digits);
+const formatPhone = (digits) => (digits.length === 11
+  ? `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`
+  : `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`);
+
+// ---------- 관리자 페이지 (비밀번호 보호) ----------
+async function adminArea(request, env, url, path, area) {
+  const password = env.SHEET_PASSWORD;
+  if (!password) return html(notConfiguredPage(area), 503);
+
+  const { base } = area;
   const method = request.method;
   const isGet = method === 'GET' || method === 'HEAD';
 
-  if (path === '/event-sheet/login') {
-    if (method !== 'POST') return redirect('/event-sheet');
-    return login(request, env, password);
+  if (path === `${base}/login`) {
+    if (method !== 'POST') return redirect(base);
+    return login(request, env, password, area);
   }
-  if (path === '/event-sheet/logout') {
-    if (method !== 'POST' || !sameOrigin(request)) return redirect('/event-sheet');
-    return redirect('/event-sheet', clearCookie());
+  if (path === `${base}/logout`) {
+    if (method !== 'POST' || !sameOrigin(request)) return redirect(base);
+    return redirect(base, clearCookie(area));
   }
 
-  const authed = await validSession(request, password);
-  if (!authed) return isGet && path === '/event-sheet' ? html(loginPage(), 401) : redirect('/event-sheet');
+  if (!(await validSession(request, password, area))) {
+    if (isGet && path === base) return html(loginPage(area), 401);
+    if (path === `${base}/rows`) return privateJson({ ok: false, login: true }, 401);
+    return redirect(base);
+  }
 
-  if (path === '/event-sheet' && isGet) {
-    const rows = await store(env).list();
-    return html(sheetPage(rows, new URL(request.url).searchParams.has('deleted')));
-  }
-  if (path === '/event-sheet/csv' && isGet) {
-    return csv(await store(env).list());
-  }
-  if (path === '/event-sheet/delete' && method === 'POST') {
+  const s = store(env);
+  if (path === `${base}/delete` && method === 'POST') {
     if (!sameOrigin(request)) return new Response('Forbidden', { status: 403 });
     const form = await request.formData().catch(() => null);
-    if (String(form?.get('confirm') ?? '').trim() !== '삭제') return redirect('/event-sheet');
-    await store(env).clear();
-    return redirect('/event-sheet?deleted=1');
+    if (String(form?.get('confirm') ?? '').trim() !== '삭제') return redirect(base);
+    await area.clear(s);
+    return redirect(`${base}?deleted=1`);
   }
-  return redirect('/event-sheet');
+  if (isGet) {
+    const res = await area.view(path, url, s);
+    if (res) return res;
+  }
+  return redirect(base);
 }
 
-async function login(request, env, password) {
+async function login(request, env, password, area) {
   if (!sameOrigin(request)) return new Response('Forbidden', { status: 403 });
   const ip = request.headers.get('CF-Connecting-IP') || 'local';
   const s = store(env);
   if (!(await s.loginAllowed(ip))) {
-    return html(loginPage('비밀번호를 여러 번 틀려서 잠시 잠겼어요. 15분 뒤에 다시 시도해 주세요.'), 429);
+    return html(loginPage(area, '비밀번호를 여러 번 틀려서 잠시 잠겼어요. 15분 뒤에 다시 시도해 주세요.'), 429);
   }
   const form = await request.formData().catch(() => null);
   const input = String(form?.get('password') ?? '');
   if (!input || input.length > 200 || !(await samePassword(input, password))) {
     await s.loginFailed(ip);
-    return html(loginPage('비밀번호가 맞지 않아요.'), 401);
+    return html(loginPage(area, '비밀번호가 맞지 않아요.'), 401);
   }
   await s.loginSucceeded(ip);
-  return redirect('/event-sheet', sessionCookie(await makeSession(password)));
+  return redirect(area.base, sessionCookie(area, await makeSession(password, area)));
 }
 
 // ---------- 로그인 세션 (서명된 쿠키) ----------
 const enc = new TextEncoder();
-const hmacKey = (password) => crypto.subtle.importKey(
-  'raw', enc.encode(`event-sheet:${password}`), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify'],
+const hmacKey = (password, area) => crypto.subtle.importKey(
+  'raw', enc.encode(`${area.key}:${password}`), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify'],
 );
 const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fromB64url = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
 
-async function makeSession(password) {
+async function makeSession(password, area) {
   const exp = String(Date.now() + SESSION_SECONDS * 1000);
-  const sig = await crypto.subtle.sign('HMAC', await hmacKey(password), enc.encode(exp));
+  const sig = await crypto.subtle.sign('HMAC', await hmacKey(password, area), enc.encode(exp));
   return `${exp}.${b64url(sig)}`;
 }
 
-async function validSession(request, password) {
-  const value = getCookie(request, SESSION_COOKIE);
+async function validSession(request, password, area) {
+  const value = getCookie(request, area.cookie);
   if (!value) return false;
   const [exp, sig] = value.split('.');
   if (!exp || !sig || !(Number(exp) > Date.now())) return false;
   try {
-    return await crypto.subtle.verify('HMAC', await hmacKey(password), fromB64url(sig), enc.encode(exp));
+    return await crypto.subtle.verify('HMAC', await hmacKey(password, area), fromB64url(sig), enc.encode(exp));
   } catch {
     return false;
   }
@@ -236,8 +401,8 @@ async function samePassword(a, b) {
   return crypto.subtle.timingSafeEqual(ha, hb);
 }
 
-const sessionCookie = (v) => `${SESSION_COOKIE}=${v}; Path=/event-sheet; Max-Age=${SESSION_SECONDS}; HttpOnly; Secure; SameSite=Strict`;
-const clearCookie = () => `${SESSION_COOKIE}=; Path=/event-sheet; Max-Age=0; HttpOnly; Secure; SameSite=Strict`;
+const sessionCookie = (area, v) => `${area.cookie}=${v}; Path=${area.base}; Max-Age=${SESSION_SECONDS}; HttpOnly; Secure; SameSite=Strict`;
+const clearCookie = (area) => `${area.cookie}=; Path=${area.base}; Max-Age=0; HttpOnly; Secure; SameSite=Strict`;
 
 function getCookie(request, name) {
   const header = request.headers.get('Cookie') || '';
@@ -280,15 +445,15 @@ ${body}
 </html>`;
 }
 
-function loginPage(error = '') {
-  return shell('신청 현황 로그인', `
+function loginPage(area, error = '') {
+  return shell(`${area.title} 로그인`, `
   <main class="gate">
     <div class="gate-card">
       <img src="/logo-wordmark.png" alt="pebblous" width="1335" height="298">
-      <h1>Fashion Seminar</h1>
-      <p>신청 현황은 관리자만 볼 수 있어요.<br>비밀번호를 입력해 주세요.</p>
+      <h1>${area.title}</h1>
+      <p>${area.intro}<br>비밀번호를 입력해 주세요.</p>
       ${error ? `<p class="err" role="alert">${esc(error)}</p>` : ''}
-      <form method="post" action="/event-sheet/login">
+      <form method="post" action="${area.base}/login">
         <input type="password" name="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호" required autofocus>
         <button class="btn btn-ink" type="submit">들어가기</button>
       </form>
@@ -296,32 +461,46 @@ function loginPage(error = '') {
   </main>`);
 }
 
-function notConfiguredPage() {
-  return shell('신청 현황', `
+function notConfiguredPage(area) {
+  return shell(area.title, `
   <main class="gate">
     <div class="gate-card">
       <img src="/logo-wordmark.png" alt="pebblous" width="1335" height="298">
       <h1>잠겨 있어요</h1>
-      <p>관리자 비밀번호가 아직 설정되지 않아 신청 현황을 열 수 없어요.<br>
+      <p>관리자 비밀번호가 아직 설정되지 않아 이 페이지를 열 수 없어요.<br>
         (관리자: Cloudflare에서 SHEET_PASSWORD 비밀 값을 추가해 주세요)</p>
     </div>
   </main>`);
+}
+
+function bars(list, showZero = false) {
+  const max = Math.max(1, ...list.map(([, n]) => n));
+  return list.filter(([, n]) => showZero || n > 0).map(([k, n]) => `
+      <li><span>${esc(k)}</span><i style="--w:${Math.round((n / max) * 100)}%"></i><b>${n}</b></li>`).join('')
+    || '<li class="none">아직 데이터가 없어요</li>';
+}
+
+function purgeSection(base, title, text) {
+  return `
+      <section class="purge" aria-labelledby="purgeTitle">
+        <div>
+          <h2 id="purgeTitle">${title}</h2>
+          <p>${text}</p>
+        </div>
+        <form method="post" action="${base}/delete">
+          <input name="confirm" placeholder="확인을 위해 &quot;삭제&quot; 입력" aria-label="확인을 위해 삭제 라고 입력" pattern="삭제" required autocomplete="off">
+          <button class="btn btn-danger" type="submit">전체 삭제</button>
+        </form>
+      </section>`;
 }
 
 function sheetPage(rows, deleted) {
   const ages = count(rows, (r) => ageGroup(r['출생연도']), ['10대', '20대', '30대', '40대', '50대 이상']);
   const regions = count(rows, (r) => String(r['거주지']).split(' ')[0], SIDO);
 
-  const bars = (list) => {
-    const max = Math.max(1, ...list.map(([, n]) => n));
-    return list.filter(([, n]) => n > 0).map(([k, n]) => `
-      <li><span>${esc(k)}</span><i style="--w:${Math.round((n / max) * 100)}%"></i><b>${n}</b></li>`).join('')
-      || '<li class="none">아직 데이터가 없어요</li>';
-  };
-
   const body = rows.length
-    ? rows.map((r) => `<tr>${COLS.map((c) => `<td>${esc(r[c])}</td>`).join('')}</tr>`).join('')
-    : `<tr><td colspan="${COLS.length}" class="empty">아직 신청이 없어요.</td></tr>`;
+    ? rows.map((r) => `<tr>${SEMINAR_COLS.map((c) => `<td>${esc(r[c])}</td>`).join('')}</tr>`).join('')
+    : `<tr><td colspan="${SEMINAR_COLS.length}" class="empty">아직 신청이 없어요.</td></tr>`;
 
   return shell('Fashion Seminar · 신청 현황', `
   <main class="sheet">
@@ -350,24 +529,139 @@ function sheetPage(rows, deleted) {
       <section class="table-wrap" aria-label="Fashion Seminar 신청자 표">
         <h2 class="table-title">Fashion Seminar <span>신청 ${rows.length}건 · 신청 순</span></h2>
         <table>
-          <thead><tr>${COLS.map((c) => `<th scope="col">${c}</th>`).join('')}</tr></thead>
+          <thead><tr>${SEMINAR_COLS.map((c) => `<th scope="col">${c}</th>`).join('')}</tr></thead>
           <tbody>${body}</tbody>
         </table>
       </section>
-
-      <section class="purge" aria-labelledby="purgeTitle">
-        <div>
-          <h2 id="purgeTitle">강연 후 데이터 파기</h2>
-          <p>신청 때 안내한 대로 강연이 끝나면 모든 신청 정보를 삭제해 주세요. 삭제하면 되돌릴 수 없어요.<br>
-            통계가 필요하면 먼저 CSV로 내려받아 두세요. 연령대는 ${SEMINAR_YEAR}년 기준 나이로 계산했어요.</p>
-        </div>
-        <form method="post" action="/event-sheet/delete">
-          <input name="confirm" placeholder="확인을 위해 &quot;삭제&quot; 입력" aria-label="확인을 위해 삭제 라고 입력" pattern="삭제" required autocomplete="off">
-          <button class="btn btn-danger" type="submit">전체 삭제</button>
-        </form>
-      </section>
+      ${purgeSection('/event-sheet', '강연 후 데이터 파기',
+        `신청 때 안내한 대로 강연이 끝나면 모든 신청 정보를 삭제해 주세요. 삭제하면 되돌릴 수 없어요.<br>
+            통계가 필요하면 먼저 CSV로 내려받아 두세요. 연령대는 ${SEMINAR_YEAR}년 기준 나이로 계산했어요.`)}
     </div>
-  </main>`, `
+  </main>`, ADMIN_CSS);
+}
+
+function innerPage(stats, deleted) {
+  const counts = new Map(stats.map((r) => [Number(r.t), Number(r.n)]));
+  const total = [...counts.values()].reduce((a, b) => a + b, 0);
+  const types = TYPE_NOS.map((t) => [`${t}형 ${shortName(t)}`, counts.get(t) || 0]);
+  const lead = ['번호', '이름', '연락처', '결과 유형', '스타일링 가능 일정'];
+  const tail = ['스타일 키워드', '신청일시'];
+
+  return shell('Inner Styling · 결과', `
+  <main class="sheet">
+    <div class="wrap">
+      <div class="sheet-head">
+        <div>
+          <p class="eyebrow dot">Eneagram Result</p>
+          <h1>Inner Styling</h1>
+          <p>이너 스타일링 설문 결과 · 81문항 · 9가지 유형</p>
+        </div>
+        <div class="btns">
+          <a class="btn btn-line" href="/eneagram-result">새로고침</a>
+          <a class="btn btn-ink" href="/eneagram-result/csv">CSV 내려받기</a>
+          <form method="post" action="/eneagram-result/logout"><button class="btn btn-line" type="submit">로그아웃</button></form>
+        </div>
+      </div>
+
+      ${deleted ? '<p class="flash" role="status">모든 기록을 삭제했어요.</p>' : ''}
+
+      <section class="stats inner-stats" aria-label="집계">
+        <div class="stat"><h2>Total</h2><p class="total">${total}<small>명</small></p></div>
+        <div class="stat"><h2>결과 유형</h2><ul>${bars(types, true)}</ul></div>
+      </section>
+
+      <section class="table-wrap" aria-label="Inner Styling 결과 표">
+        <h2 class="table-title">Inner Styling <span>기록 ${total}건 · 최신 순 · 아래로 내리면 ${PAGE_SIZE}건씩 더 불러와요</span></h2>
+        <table class="inner">
+          <thead>
+            <tr>${lead.map((c) => `<th scope="col" rowspan="2">${c}</th>`).join('')}<th scope="colgroup" colspan="9" class="grp">유형별 점수</th>${tail.map((c) => `<th scope="col" rowspan="2">${c}</th>`).join('')}</tr>
+            <tr class="sub">${SCORE_COLS.map((c) => `<th scope="col">${c}</th>`).join('')}</tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="loader">
+          <p id="loadStatus" role="status"></p>
+          <button id="loadMore" class="btn btn-line" type="button" hidden>다시 시도</button>
+        </div>
+        <div id="sentinel" aria-hidden="true"></div>
+      </section>
+      ${purgeSection('/eneagram-result', '데이터 파기',
+        `스타일링 세션이 끝나면 모든 기록을 삭제해 주세요. 삭제하면 되돌릴 수 없어요.<br>
+            필요하면 먼저 CSV로 내려받아 두세요.`)}
+    </div>
+  </main>
+  <script>
+  (() => {
+    const tbody = document.getElementById('rows');
+    const statusEl = document.getElementById('loadStatus');
+    const retry = document.getElementById('loadMore');
+    const sentinel = document.getElementById('sentinel');
+    let next = 0;       // 0 = 처음부터, null = 끝까지 다 불러옴
+    let loading = false;
+    let failed = false;
+
+    const cell = (text, cls) => {
+      const td = document.createElement('td');
+      td.textContent = text; // 글자로만 넣어서 입력값이 HTML로 해석되지 않게
+      if (cls) td.className = cls;
+      return td;
+    };
+    const rowOf = (r) => {
+      const tr = document.createElement('tr');
+      tr.append(cell(r.no), cell(r.name), cell(r.phone), cell(r.type + '형 · ' + r.typeName, 'type'), cell(r.dates, 'dates'));
+      r.scores.forEach((s, i) => tr.append(cell(s, i + 1 === r.type ? 'score top' : 'score')));
+      tr.append(cell(r.keywords), cell(r.createdAt));
+      return tr;
+    };
+    const nearBottom = () => sentinel.getBoundingClientRect().top < innerHeight + 600;
+
+    async function load() {
+      if (loading || failed || next === null) return;
+      loading = true;
+      statusEl.textContent = '불러오는 중…';
+      try {
+        const res = await fetch('/eneagram-result/rows' + (next ? '?before=' + next : ''), { cache: 'no-store', headers: { Accept: 'application/json' } });
+        if (res.status === 401) {
+          next = null;
+          statusEl.textContent = '로그인이 끝났어요. 새로고침해서 다시 로그인해 주세요.';
+          return;
+        }
+        if (!res.ok) throw new Error(String(res.status));
+        const data = await res.json();
+        const frag = document.createDocumentFragment();
+        data.rows.forEach((r) => frag.append(rowOf(r)));
+        tbody.append(frag);
+        next = data.next;
+        if (!tbody.children.length) {
+          const tr = document.createElement('tr');
+          const td = cell('아직 기록이 없어요.', 'empty');
+          td.colSpan = 16;
+          tr.append(td);
+          tbody.append(tr);
+          statusEl.textContent = '';
+        } else {
+          statusEl.textContent = next === null ? '모든 기록을 불러왔어요 (' + tbody.children.length + '건).' : '';
+        }
+      } catch (e) {
+        failed = true;
+        statusEl.textContent = '불러오지 못했어요.';
+        retry.hidden = false;
+      } finally {
+        loading = false;
+      }
+      if (!failed && next !== null && nearBottom()) load(); // 화면이 아직 안 찼으면 이어서
+    }
+
+    retry.addEventListener('click', () => { failed = false; retry.hidden = true; load(); });
+    new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) load();
+    }, { rootMargin: '600px 0px' }).observe(sentinel);
+    load();
+  })();
+  </script>`, ADMIN_CSS + INNER_CSS);
+}
+
+const ADMIN_CSS = `
     .sheet { padding: 72px 0 80px; }
     .sheet-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; }
     .sheet-head h1 { margin-top: 16px; font-size: clamp(2rem, 4.4vw, 3rem); font-weight: 700; letter-spacing: -.04em; line-height: 1.2; }
@@ -387,7 +681,7 @@ function sheetPage(rows, deleted) {
     .stat li b { text-align: right; font-weight: 700; }
     .stat li.none { display: block; color: var(--mute); }
     .table-wrap { margin-top: 24px; background: var(--paper); border: 1px solid var(--line); border-radius: 20px; overflow-x: auto; }
-    .table-title { display: flex; align-items: baseline; gap: 10px; padding: 20px 24px 14px; font-size: 1.05rem; font-weight: 700; letter-spacing: -.02em; }
+    .table-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 20px 24px 14px; font-size: 1.05rem; font-weight: 700; letter-spacing: -.02em; }
     .table-title span { font-size: .8rem; font-weight: 500; color: var(--mute); }
     table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: .9rem; }
     th, td { padding: 13px 18px; text-align: left; border-top: 1px solid var(--line); white-space: nowrap; }
@@ -404,22 +698,56 @@ function sheetPage(rows, deleted) {
     .btn-danger { background: #C2554B; color: #fff; }
     .btn-danger:hover { background: #A8443B; }
     @media (max-width: 860px) { .stats { grid-template-columns: 1fr; } }
-  `);
-}
+`;
 
-function csv(rows) {
+const INNER_CSS = `
+    .stats.inner-stats { grid-template-columns: 220px 1fr; }
+    .inner-stats ul { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); column-gap: 32px; }
+    .inner-stats li { grid-template-columns: 150px 1fr 28px; }
+    table.inner { min-width: 1320px; }
+    table.inner th.grp { text-align: center; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+    table.inner tr.sub th { padding: 8px 4px; text-align: center; font-size: .74rem; }
+    table.inner tr.sub th:first-child { padding-left: 4px; color: var(--sub); }
+    table.inner td.type { font-weight: 600; }
+    table.inner td.dates { white-space: normal; min-width: 170px; max-width: 260px; line-height: 1.6; }
+    table.inner td.score { padding: 13px 4px; min-width: 42px; text-align: center; font-variant-numeric: tabular-nums; color: var(--sub); }
+    table.inner td.score.top { color: var(--ink); font-weight: 700; background: var(--pebble-tint); }
+    .loader { display: grid; justify-items: center; gap: 10px; padding: 16px 0 20px; border-top: 1px solid var(--line); }
+    .loader p { min-height: 1.4em; font-size: .84rem; color: var(--mute); }
+    #sentinel { height: 1px; }
+    @media (max-width: 860px) { .stats.inner-stats { grid-template-columns: 1fr; } }
+`;
+
+function csv(cols, rows, filename, valueOf = (r, c) => r[c]) {
   const cell = (v) => {
     let s = String(v ?? '');
     if (/^[=+\-@]/.test(s)) s = `'${s}`; // 엑셀 수식으로 해석되지 않도록
     return `"${s.replace(/"/g, '""')}"`;
   };
-  const text = '﻿' + [COLS.map(cell).join(','), ...rows.map((r) => COLS.map((c) => cell(r[c])).join(','))].join('\r\n');
+  const text = '﻿' + [cols.map(cell).join(','), ...rows.map((r) => cols.map((c) => cell(valueOf(r, c))).join(','))].join('\r\n');
   const headers = privateHeaders('text/csv; charset=utf-8');
-  headers.set('Content-Disposition', 'attachment; filename="fashion-seminar.csv"');
+  headers.set('Content-Disposition', `attachment; filename="${filename}"`);
   return new Response(text, { headers });
 }
 
 // ---------- helpers ----------
+const innerCell = (r, c) => (c === '결과 유형' ? `${r['유형']}형 · ${r['결과 유형']}` : r[c]);
+
+const innerRowOut = (r) => ({
+  no: r['번호'],
+  name: r['이름'],
+  phone: r['연락처'],
+  type: r['유형'],
+  typeName: r['결과 유형'],
+  dates: r['스타일링 가능 일정'],
+  scores: SCORE_COLS.map((c) => r[c]),
+  keywords: r['스타일 키워드'],
+  createdAt: r['신청일시'],
+});
+
+// "정갈한 원칙의 조약돌" → "정갈한 원칙"
+const shortName = (t) => INNER_TYPES[t].name.replace(/\s*조약돌$/, '').replace(/의$/, '');
+
 function ageGroup(year) {
   const age = SEMINAR_YEAR - Number(year);
   if (age < 20) return '10대';
@@ -476,4 +804,8 @@ function json(data, status = 200) {
     status,
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
   });
+}
+
+function privateJson(data, status = 200) {
+  return new Response(JSON.stringify(data), { status, headers: privateHeaders('application/json; charset=utf-8') });
 }

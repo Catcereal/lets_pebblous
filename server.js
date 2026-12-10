@@ -89,6 +89,12 @@ app.get('/event', (req, res) => {
   res.send('event.html을 찾을 수 없습니다.');
 });
 
+app.get('/inner-styling', (req, res) => {
+  const f = findFile(__dirname, 'inner-styling.html');
+  if (f) return res.sendFile(f);
+  res.send('inner-styling.html을 찾을 수 없습니다.');
+});
+
 // 겨울 스타일링 컨설팅 신청 폼 (기존 /event 페이지를 옮김)
 app.get('/consulting', (req, res) => {
   const f = findFile(__dirname, 'consulting.html');

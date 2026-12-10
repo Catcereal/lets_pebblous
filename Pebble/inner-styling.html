@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>INNER STYLING — lets_pebblous</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue: #4A6B82;
+      --ivory: #F5F4F0;
+      --paper: #EEECE6;
+      --ink: #1E1E22;
+      --muted: #777672;
+      --line: #DFDDD5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Noto Sans KR", sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--ivory); color: var(--ink); min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; word-break: keep-all; }
+    a { text-decoration: none; color: inherit; }
+
+    /* 상단 진행 라인 */
+    .progress-track { width: 100%; height: 2px; background: var(--line); position: fixed; top: 0; left: 0; z-index: 100; }
+    .progress-fill { width: 0%; height: 100%; background: var(--blue); transition: width 0.4s ease; }
+
+    /* 상단 바 */
+    .top-bar {
+      height: 68px;
+      padding: 0 5vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      background: rgba(245, 244, 240, 0.94);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand-logo { font-size: 18px; font-weight: 600; letter-spacing: -0.6px; }
+    .brand-logo span { font-size: 9px; vertical-align: top; color: var(--blue); }
+    .top-actions { display: flex; align-items: center; gap: 20px; font-size: 11px; letter-spacing: 0.8px; color: var(--muted); }
+    .qr-trigger { cursor: pointer; border-bottom: 1px solid transparent; padding-bottom: 2px; transition: 0.2s; }
+    .qr-trigger:hover, .home-link:hover { color: var(--ink); border-bottom-color: var(--ink); }
+
+    /* 메인 레이아웃 */
+    .container {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .step-section { display: none; flex-direction: column; flex: 1; }
+    .step-section.active { display: flex; animation: fadeIn 0.35s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .page-inner {
+      padding: 48px 24px calc(48px + env(safe-area-inset-bottom));
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    @media (max-width: 640px) {
+      .page-inner { padding: 34px 20px calc(36px + env(safe-area-inset-bottom)); }
+    }
+
+    /* 타이포그래피 */
+    .eyebrow { font-size: 10px; letter-spacing: 2px; color: var(--blue); font-weight: 600; margin-bottom: 14px; text-transform: uppercase; }
+    .page-title { font-size: clamp(24px, 4vw, 32px); font-weight: 500; line-height: 1.38; letter-spacing: -1.2px; margin-bottom: 14px; }
+    .page-desc { font-size: 13.5px; color: var(--muted); line-height: 1.85; margin-bottom: 36px; }
+
+    /* 입력 필드 */
+    .field-group { margin-bottom: 26px; }
+    .field-label { display: block; font-size: 11px; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 8px; font-weight: 500; }
+    .input-line {
+      width: 100%;
+      padding: 12px 2px;
+      border: none;
+      border-bottom: 1px solid #C9C6BD;
+      background: transparent;
+      font-size: 15px;
+      color: var(--ink);
+      outline: none;
+      border-radius: 0;
+      transition: border-color 0.2s;
+    }
+    .input-line:focus { border-bottom-color: var(--ink); }
+    .input-line::placeholder { color: #B4B1A9; font-size: 14px; }
+
+    /* 날짜/시간 선택 영역 */
+    .dt-box {
+      border: 1px solid var(--line);
+      background: #F9F8F5;
+      padding: 16px;
+      margin-top: 8px;
+      margin-bottom: 14px;
+    }
+    .dt-inputs { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .dt-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 13.5px;
+      color: var(--ink);
+      outline: none;
+    }
+    .btn-add-date {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--ink);
+      color: var(--ink);
+      padding: 11px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-add-date:hover { background: var(--ink); color: #fff; }
+
+    .selected-dates-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .date-chip {
+      border: 1px solid var(--blue);
+      color: var(--blue);
+      background: rgba(74, 107, 130, 0.05);
+      padding: 6px 12px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .date-chip button { background: none; border: none; color: var(--blue); cursor: pointer; font-size: 13px; line-height: 1; }
+
+    /* 문항 리스트 (에디토리얼 스타일) */
+    .q-list-wrap { margin-top: 8px; }
+    .q-item {
+      padding: 26px 0;
+      border-top: 1px solid var(--line);
+      transition: background 0.2s;
+    }
+    .q-item:last-child { border-bottom: 1px solid var(--line); }
+    .q-item.unanswered { background: rgba(180, 60, 60, 0.04); padding-left: 10px; padding-right: 10px; }
+    
+    .q-text { font-size: 15px; font-weight: 400; line-height: 1.65; color: var(--ink); margin-bottom: 18px; }
+    
+    .scale-wrap { display: flex; flex-direction: column; gap: 8px; }
+    .scale-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .scale-btn {
+      background: transparent;
+      border: 1px solid #D5D2C9;
+      padding: 11px 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .scale-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .scale-btn.selected { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .scale-caption { display: flex; justify-content: space-between; font-size: 10.5px; color: #9E9C95; letter-spacing: 0.3px; }
+
+    /* 하단 버튼 */
+    .nav-actions { margin-top: 40px; display: flex; gap: 12px; }
+    .btn-primary {
+      flex: 1;
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      padding: 16px 24px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover { background: var(--blue); }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid #CCC9C0;
+      color: var(--muted);
+      padding: 16px 22px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--ink); color: var(--ink); }
+
+    /* 결과 카드 (브랜드 룩북 카드 스타일) */
+    .result-sheet {
+      background: var(--paper);
+      padding: 36px 28px;
+      border: 1px solid var(--line);
+      margin-bottom: 28px;
+    }
+    .res-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; font-size: 10px; letter-spacing: 1.5px; color: var(--muted); }
+    .res-name { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .res-type { font-size: 26px; font-weight: 600; letter-spacing: -1px; color: var(--ink); line-height: 1.3; margin-bottom: 10px; }
+    .res-subtitle { font-size: 13px; color: var(--blue); font-weight: 500; margin-bottom: 24px; }
+    .res-pebble-shape {
+      width: 110px;
+      height: 88px;
+      background: var(--blue);
+      border-radius: 49% 51% 43% 57% / 55% 43% 57% 45%;
+      margin: 0 0 24px;
+      opacity: 0.9;
+    }
+    .res-story { font-size: 13.5px; line-height: 1.9; color: #3D3D3A; margin-bottom: 28px; }
+    .res-meta { border-top: 1px solid #DCD9D0; padding-top: 20px; font-size: 12.5px; line-height: 1.85; color: #4A4A46; }
+    .res-meta strong { display: block; font-size: 10px; letter-spacing: 1.2px; color: var(--muted); font-weight: 600; margin-bottom: 2px; text-transform: uppercase; }
+    .res-meta-block { margin-bottom: 16px; }
+    .res-foot { border-top: 1px solid #DCD9D0; padding-top: 16px; margin-top: 10px; display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+
+    /* QR 모달 (하단 링크 제거) */
+    .qr-modal { display: none; position: fixed; inset: 0; background: rgba(20, 20, 22, 0.55); z-index: 999; align-items: center; justify-content: center; padding: 20px; }
+    .qr-modal.active { display: flex; }
+    .qr-box { background: var(--ivory); padding: 36px 28px; text-align: center; max-width: 340px; width: 100%; border: 1px solid var(--line); }
+    .qr-box h3 { font-size: 16px; font-weight: 600; letter-spacing: -0.5px; margin-bottom: 6px; }
+    .qr-box p { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+    .qr-box img { width: 210px; height: 210px; margin: 0 auto 24px; display: block; background: #fff; padding: 10px; border: 1px solid var(--line); }
+  </style>
+</head>
+<body>
+
+  <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+
+  <header class="top-bar">
+    <a href="/" class="brand-logo">lets_pebblous<span>®</span></a>
+    <div class="top-actions">
+      <span class="qr-trigger" onclick="openQRModal()">QR CODE</span>
+      <a href="/" class="home-link">CLOSE ×</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Step 0: 기본정보 & 스타일링 가능 날짜 -->
+    <section class="step-section active" id="step0">
+      <div class="page-inner">
+        <p class="eyebrow">INNER STYLING</p>
+        <h1 class="page-title">겉의 옷보다 먼저,<br>내면의 결을 기록합니다.</h1>
+        <p class="page-desc">평소 내가 생각하고 반응하는 자연스러운 모습을 떠올리며 답해주세요. 강연 후 개인별 스타일링 세션을 통해 나만의 방향을 함께 짚어드립니다.</p>
+
+        <div class="field-group">
+          <label class="field-label">이름</label>
+          <input type="text" id="custName" class="input-line" placeholder="성함을 입력해 주세요">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">연락처</label>
+          <input type="tel" id="custPhone" class="input-line" placeholder="010-0000-0000">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">스타일링 가능 날짜 (중복 선택 가능)</label>
+          <div class="dt-box">
+            <div class="dt-inputs">
+              <input type="date" id="pickDate" class="dt-input">
+              <input type="time" id="pickTime" class="dt-input" value="19:00">
+            </div>
+            <button type="button" class="btn-add-date" onclick="addCustomDate()">+ 일정 추가</button>
+          </div>
+          <div class="selected-dates-list" id="selectedDatesList"></div>
+        </div>
+
+        <div class="nav-actions">
+          <button type="button" class="btn-primary" onclick="startQuiz()">시작하기 ↗</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 문항 섹션 컨테이너 -->
+    <div id="quizContainer" style="display:contents;"></div>
+
+    <!-- 결과 화면 -->
+    <section class="step-section" id="stepResult">
+      <div class="page-inner">
+        <p class="eyebrow">INNER STYLING ARCHIVE</p>
+        <h2 class="page-title" style="margin-bottom:24px;">기록이 완료되었습니다.</h2>
+
+        <div class="result-sheet">
+          <div class="res-top">
+            <span>MY INNER SHAPE</span>
+            <span>@lets.pebblous</span>
+          </div>
+
+          <div class="res-pebble-shape"></div>
+          <div class="res-name"><span id="resUserName"></span> 님의 이너 스타일링</div>
+          <div class="res-type" id="resTypeName"></div>
+          <div class="res-subtitle" id="resTypeTag"></div>
+          <p class="res-story" id="resStoryText"></p>
+
+          <div class="res-meta">
+            <div class="res-meta-block">
+              <strong>STYLE DIRECTION</strong>
+              <span id="resStyleKeywords"></span>
+            </div>
+            <div class="res-meta-block" style="margin-bottom:0;">
+              <strong>AVAILABLE SCHEDULE</strong>
+              <span id="resChosenDates"></span>
+            </div>
+          </div>
+
+          <div class="res-foot">
+            <span>Different Shapes of Pebbles.</span>
+            <span>INNER STYLING</span>
+          </div>
+        </div>
+
+        <div class="nav-actions" style="margin-top:0;">
+          <a href="/" class="btn-primary">홈으로 돌아가기</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- QR 모달 (하단 링크 없음) -->
+  <div class="qr-modal" id="qrModal" onclick="closeQRModal()">
+    <div class="qr-box" onclick="event.stopPropagation()">
+      <h3>INNER STYLING</h3>
+      <p>카메라로 QR 코드를 비추어 참여해 주세요.</p>
+      <img id="qrImage" src="" alt="QR Code">
+      <button type="button" class="btn-primary" style="width:100%;" onclick="closeQRModal()">닫기</button>
+    </div>
+  </div>
+
+  <script>
+    const GOOGLE_SHEET_URL = "여기에_구글_웹앱_URL_붙여넣기";
+
+    // 날짜 기본값
+    const todayStr = new Date().toISOString().split('T')[0];
+    const dateInput = document.getElementById('pickDate');
+    dateInput.value = todayStr;
+    dateInput.min = todayStr;
+
+    let selectedDates = [];
+
+    function formatKoreanDateTime(dStr, tStr) {
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      const dt = new Date(dStr + 'T00:00:00');
+      const [y, m, d] = dStr.split('-');
+      return `${Number(m)}.${Number(d)}(${days[dt.getDay()]}) ${tStr}`;
+    }
+
+    function renderDates() {
+      document.getElementById('selectedDatesList').innerHTML = selectedDates.map((item, idx) => `
+        <div class="date-chip">
+          <span>${item}</span>
+          <button type="button" onclick="removeDate(${idx})">×</button>
+        </div>
+      `).join('');
+    }
+
+    function addCustomDate(silent = false) {
+      const dVal = document.getElementById('pickDate').value;
+      const tVal = document.getElementById('pickTime').value;
+      if (!dVal || !tVal) {
+        if (!silent) alert('날짜와 시간을 선택해 주세요.');
+        return false;
+      }
+      const formatted = formatKoreanDateTime(dVal, tVal);
+      if (selectedDates.includes(formatted)) {
+        if (!silent) alert('이미 추가된 일정입니다.');
+        return true;
+      }
+      selectedDates.push(formatted);
+      renderDates();
+      return true;
+    }
+
+    function removeDate(idx) {
+      selectedDates.splice(idx, 1);
+      renderDates();
+    }
+
+    // 81문항 원문
+    const rawByType = {
+      1: [
+        "나는 모든 일을 개선하기 위해 깊이 생각해서 행동한다.",
+        "나는 때때로 분노를 느낀다.",
+        "나는 도덕적으로 자제력이 있는 사람이다.",
+        "나의 행동은 원칙에 기초를 둔다.",
+        "나는 완벽을 위해 끝까지 노력한다.",
+        "나는 때때로 엄격하여 융통성이 없다.",
+        "나는 다른 사람들로부터 신임을 얻고 있다.",
+        "나는 옳고 그름이 분명하여 때로 비판적이다.",
+        "나는 주로 나의 양심과 이성에 따라 행동한다."
+      ],
+      2: [
+        "나는 다른 사람들과 함께 일하기를 더 좋아한다.",
+        "나의 관심사는 다른 사람들을 도와주는 것이다.",
+        "나는 사람들을 지나치게 칭찬한다.",
+        "내 생각보다는 남의 생각에 공감할 때가 많다.",
+        "나는 친구들을 도울 때 기분이 좋다.",
+        "나는 사람들을 관심있게 대하고 보살피려 한다.",
+        "나는 사람들과 친해지려고 많이 노력하고 있다.",
+        "나는 타인의 감정을 위해 자신을 희생하기도 한다.",
+        "나는 타인의 호감을 얻기 위해 노력한다."
+      ],
+      3: [
+        "나는 능력을 발휘하는 데 많은 시간을 투자한다.",
+        "나는 과정보다는 결과가 중요하다.",
+        "나는 인간 중심적이기 보다는 오히려 목표 중심적이다.",
+        "나는 적응력이 뛰어나 상황에 적절히 대응한다.",
+        "나는 지나치게 경쟁한다.",
+        "나는 사람들에 대한 배려보다는 일의 성취를 더 중요하게 생각한다.",
+        "나는 성공이 애정을 획득할 수 있다고 믿는다.",
+        "나는 맡은 일을 효율적으로 한다.",
+        "나는 뒤떨어지지 않기 위해 무엇인가를 끊임없이 행한다."
+      ],
+      4: [
+        "나는 감성적이어서 혼자 있을 때가 많다.",
+        "나는 혼자서 자신만의 고상한 취미를 즐긴다.",
+        "나는 낭만적이고 예술가적 기질이 있다.",
+        "나는 이방인처럼 느낄 때가 있다.",
+        "나는 다른 사람보다 독특한 감정을 가지고 있다.",
+        "나는 때로 분위기에 따라 나의 감정이 변한다.",
+        "나는 마음이 따뜻하지만 때로 질투심이 난다.",
+        "나는 감동적인 것을 추구하다가 혼자 우울해지기도 한다.",
+        "나는 평범한 삶의 방식을 싫어한다."
+      ],
+      5: [
+        "나는 무엇인가에 집중하여 통찰한다.",
+        "나는 문제가 있으면 풀릴 때까지 그것만 골똘히 생각한다.",
+        "나는 공적인 것보다는 개인생활에 대한 관심이 많다.",
+        "나는 분석적인 사고를 가지고 있다.",
+        "나는 시간이나 돈을 아끼는 경향이 있다.",
+        "나의 관심사는 나를 둘러싼 세계를 이해하는 것이다.",
+        "나는 스스로 고립하여 고민하기도 한다.",
+        "나는 지적이고 냉철하게 관찰하는 편이다.",
+        "나는 머리로 모든 것을 이해하고 판단한다."
+      ],
+      6: [
+        "나는 명확한 지침이 있을 때 일의 능률이 오른다.",
+        "나는 사랑하는 사람을 가끔 의심하는 경향이 있다.",
+        "나는 가끔 자신을 부정하거나 의심한다.",
+        "나는 소속집단에 협력하여 책임감을 발휘한다.",
+        "나는 모든 일에서 안전을 중요하게 생각한다.",
+        "사람들은 나에게 용기가 필요하다고 말한다.",
+        "나는 결과에 두려움 때문에 일을 질질 끄는 경우가 있다.",
+        "나는 충성할 만한 사람에게는 헌신할 수 있다.",
+        "나는 친하게 지내는 사람과 영원히 우정을 유지하도록 노력한다."
+      ],
+      7: [
+        "나는 자발적으로 재미있는 일을 즐긴다.",
+        "나는 모험적이다.",
+        "나는 끊임없이 변화하는 생활을 좋아한다.",
+        "나는 자극과 흥분을 유발하는 활동을 좋아한다.",
+        "나는 때때로 어린아이처럼 유쾌하다.",
+        "나는 낙천적으로 세상을 살아간다.",
+        "나는 여러가지 새로운 경험을 추구한다.",
+        "나는 한 가지 일에 정착하기가 어렵다.",
+        "나는 참을성이 없는 편이다."
+      ],
+      8: [
+        "나에게는 지도자로서의 기질이 있다.",
+        "나는 의사 결정을 할 때 적절히 지도력을 발휘한다.",
+        "나는 늘 강해야 된다고 생각한다.",
+        "나는 사람들을 지배하려는 경향이 있다.",
+        "나는 일을 과감하게 추진한다.",
+        "나는 공격적으로 자기주장을 말한다.",
+        "나는 사람들을 통제하려 한다.",
+        "나는 사람들을 지시하며 동기를 부여한다.",
+        "나는 강한 자신감으로 사람들을 설득시킨다."
+      ],
+      9: [
+        "나는 자기만족적이며 태평한 편이다.",
+        "나는 감정의 동요가 많지 않은 원만한 사람이다.",
+        "나는 안전한 해결책을 원하고 되도록 갈등을 피한다.",
+        "나는 속상한 일들을 축소하려고 한다.",
+        "나는 사람들과 좋은 관계를 유지하려 한다.",
+        "나는 친구들의 의견에 동조하는 편이다.",
+        "나는 세상의 일들과 조화롭게 흘러가고 싶다.",
+        "나는 다른 사람들이 하는 일에 상관하지 않는 편이다.",
+        "나는 조화로움을 추구하는 평화주의자이다."
+      ]
+    };
+
+    const innerProfiles = {
+      1: { name: "정갈한 원칙의 조약돌", tag: "CLEAN & STRUCTURED", story: "원칙과 완성도를 중요하게 여기는 당신은 불필요한 장식을 덜어낸 단정한 실루엣에서 가장 자연스러운 존재감을 드러냅니다.", keywords: "테일러드 셋업, 정돈된 셔츠, 모노톤 컬러" },
+      2: { name: "온기를 품은 조약돌", tag: "WARM & ATTENTIVE", story: "사람들과의 교감과 다정한 시선을 지닌 당신은 부드러운 소재감과 따뜻한 색감이 어우러진 룩에서 매력이 깊어집니다.", keywords: "소프트 니트, 크림·베이지 톤, 유연한 실루엣" },
+      3: { name: "선명한 성취의 조약돌", tag: "SHARP & DRIVEN", story: "목표를 향한 추진력과 유연한 감각을 지닌 당신은 도시적인 라인과 절제된 포인트를 살린 스타일이 잘 어울립니다.", keywords: "모던 블레이저, 와이드 슬랙스, 미니멀 액세서리" },
+      4: { name: "고유한 무드의 조약돌", tag: "DEEP & ROMANTIC", story: "섬세한 감수성과 남다른 시선을 지닌 당신은 흔한 공식보다 깊이 있는 질감과 컬러의 조합이 돋보이는 스타일과 맞닿아 있습니다.", keywords: "빈티지 텍스처, 딥 컬러 포인트, 레이어드" },
+      5: { name: "사유하는 통찰의 조약돌", tag: "QUIET & OBSERVANT", story: "차분한 관찰력과 단단한 내면을 지닌 당신은 유행에 흔들리지 않는 절제된 디자인과 차콜·블랙 계열의 톤이 어울립니다.", keywords: "구조적인 코트, 차콜·네이비 톤, 실용적 디테일" },
+      6: { name: "단단한 신뢰의 조약돌", tag: "STEADY & LOYAL", story: "책임감이 깊고 관계의 안정을 소중히 여기는 당신은 시간이 지나도 변치 않는 클래식한 아이템들이 안정감을 더해줍니다.", keywords: "타임리스 코트, 옥스퍼드 셔츠, 클래식 캐주얼" },
+      7: { name: "자유로운 유영의 조약돌", tag: "VIVID & FREE", story: "새로운 경험과 생동감 넘치는 일상을 즐기는 당신은 활동적인 실루엣과 경쾌한 컬러 변주가 돋보이는 스타일이 잘 어울립니다.", keywords: "스트리트 캐주얼, 컬러 포인트, 가벼운 아우터" },
+      8: { name: "흔들리지 않는 중심의 조약돌", tag: "BOLD & LEAD", story: "강한 자신감과 주체적인 태도를 지닌 당신은 직선적인 아우터와 무게감 있는 소재로 존재감을 드러내는 편이 자연스럽습니다.", keywords: "레더 재킷, 숄더 라인 아우터, 묵직한 모노톤" },
+      9: { name: "조화로운 안식의 조약돌", tag: "PEACEFUL & NATURAL", story: "갈등 없이 자연스럽게 스며드는 원만함을 지닌 당신은 몸과 마음이 모두 편안한 내추럴 핏과 어스 톤이 잘 맞습니다.", keywords: "루즈핏 니트, 어스(Earth) 톤, 내추럴 팬츠" }
+    };
+
+    // 문항 교차 배치 (유형 유추 방지 및 문항 번호 미표시)
+    const pages = [];
+    for (let qIdx = 0; qIdx < 9; qIdx++) {
+      const pageItems = [];
+      for (let t = 1; t <= 9; t++) {
+        pageItems.push({ type: t, text: rawByType[t][qIdx], id: `t${t}_q${qIdx}` });
+      }
+      pageItems.sort((a, b) => ((a.type * 7 + qIdx * 3) % 9) - ((b.type * 7 + qIdx * 3) % 9));
+      pages.push(pageItems);
+    }
+
+    let answers = {};
+    const container = document.getElementById('quizContainer');
+    pages.forEach((items, pIdx) => {
+      const stepNum = pIdx + 1;
+      const isLast = stepNum === 9;
+      let html = `<section class="step-section" id="step${stepNum}"><div class="page-inner">
+        <p class="eyebrow">INNER STYLING</p>
+        <div class="q-list-wrap">`;
+
+      items.forEach(item => {
+        html += `<div class="q-item" id="block_${item.id}">
+          <div class="q-text">${item.text}</div>
+          <div class="scale-wrap">
+            <div class="scale-row">
+              ${[1,2,3,4,5].map(v => `<button type="button" class="scale-btn" onclick="setAnswer(this, '${item.id}', ${v})">${v}</button>`).join('')}
+            </div>
+            <div class="scale-caption"><span>그렇지 않다</span><span>보통</span><span>그렇다</span></div>
+          </div>
+        </div>`;
+      });
+
+      html += `</div><div class="nav-actions">
+        <button type="button" class="btn-ghost" onclick="goStep(${stepNum - 1})">이전</button>
+        <button type="button" class="btn-primary" onclick="${isLast ? 'submitAll()' : `nextQuiz(${stepNum})`}">${isLast ? '기록 완료 ↗' : '다음 ↗'}</button>
+      </div></div></section>`;
+      container.insertAdjacentHTML('beforeend', html);
+    });
+
+    function startQuiz() {
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      if (!name || !phone) return alert('이름과 연락처를 입력해 주세요.');
+
+      if (selectedDates.length === 0) {
+        if (!addCustomDate(true)) return alert('스타일링 가능 날짜와 시간을 선택해 주세요.');
+      }
+      goStep(1);
+    }
+
+    function setAnswer(btn, qId, score) {
+      answers[qId] = score;
+      const row = btn.parentElement;
+      row.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('block_' + qId).classList.remove('unanswered');
+    }
+
+    function validatePage(stepNum) {
+      const items = pages[stepNum - 1];
+      let firstMissing = null;
+      items.forEach(item => {
+        if (!answers[item.id]) {
+          const blk = document.getElementById('block_' + item.id);
+          blk.classList.add('unanswered');
+          if (!firstMissing) firstMissing = blk;
+        }
+      });
+      if (firstMissing) {
+        firstMissing.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        alert('아직 답하지 않은 문장이 있습니다.');
+        return false;
+      }
+      return true;
+    }
+
+    function nextQuiz(curr) {
+      if (validatePage(curr)) goStep(curr + 1);
+    }
+
+    function goStep(step) {
+      document.querySelectorAll('.step-section').forEach(s => s.classList.remove('active'));
+      const target = step === 'Result' ? document.getElementById('stepResult') : document.getElementById('step' + step);
+      target.classList.add('active');
+      const pct = step === 'Result' ? 100 : Math.round((step / 10) * 100);
+      document.getElementById('progressBar').style.width = pct + '%';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function submitAll() {
+      if (!validatePage(9)) return;
+
+      const scores = {1:0, 2:0, 3:0, 4:0, 5:0, 6:0, 7:0, 8:0, 9:0};
+      for (let t = 1; t <= 9; t++) {
+        for (let q = 0; q < 9; q++) {
+          scores[t] += (answers[`t${t}_q${q}`] || 0);
+        }
+      }
+
+      let topType = 1, maxScore = -1;
+      for (let t = 1; t <= 9; t++) {
+        if (scores[t] > maxScore) { maxScore = scores[t]; topType = t; }
+      }
+
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const profile = innerProfiles[topType];
+
+      document.getElementById('resUserName').innerText = name;
+      document.getElementById('resTypeName').innerText = profile.name;
+      document.getElementById('resTypeTag').innerText = profile.tag;
+      document.getElementById('resStoryText').innerText = profile.story;
+      document.getElementById('resStyleKeywords').innerText = profile.keywords;
+      document.getElementById('resChosenDates').innerText = selectedDates.join('  ·  ');
+
+      if (GOOGLE_SHEET_URL && !GOOGLE_SHEET_URL.includes("여기에_구글")) {
+        const scoreStr = Object.entries(scores).map(([k, v]) => `${k}형:${v}`).join(', ');
+        fetch(GOOGLE_SHEET_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: '이너스타일링',
+            name: name,
+            phone: phone,
+            preferredStyle: profile.name,
+            worries: selectedDates,
+            color: scoreStr,
+            mood: profile.keywords
+          })
+        }).catch(e => console.error(e));
+      }
+
+      goStep('Result');
+    }
+
+    function openQRModal() {
+      const url = window.location.href.split('#')[0];
+      document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
+      document.getElementById('qrModal').classList.add('active');
+    }
+    function closeQRModal() {
+      document.getElementById('qrModal').classList.remove('active');
+    }
+  </script>
+</body>
+</html>

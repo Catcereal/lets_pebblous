@@ -81,34 +81,36 @@
     /* ========== 함께 진행 중인 이벤트 (이미지 + 배너) ========== */
     .more-events { padding-top: 120px; }
     .more-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
-    .more-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
-    .ev { display: flex; flex-direction: column; border-radius: 26px; overflow: hidden; background: var(--paper); box-shadow: 0 0 0 1px rgba(0,0,0,.04); }
-    .ev-img { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-rows: 100%; gap: 3px; aspect-ratio: 16 / 10; overflow: hidden; background: var(--paper); }
-    .ev-img img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+    /* 한 줄에 3개 — 모바일에서는 옆으로 넘겨 보기 */
+    .more-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .ev { display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; background: var(--paper); box-shadow: 0 0 0 1px rgba(0,0,0,.04); }
+    .ev-img { aspect-ratio: 4 / 5; overflow: hidden; background: var(--sand); }
+    .ev-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
+    .ev:hover .ev-img img { transform: scale(1.03); }
     .banner {
       flex: 1;
       display: flex;
       align-items: center;
-      gap: 18px;
-      padding: 22px 22px 22px 26px;
+      gap: 12px;
+      padding: 18px 16px 18px 20px;
       background: var(--ink);
       color: #fff;
       transition: background .25s var(--ease);
     }
     .banner .txt { flex: 1; min-width: 0; }
-    .banner .tag { font-size: .68rem; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: var(--lime); }
-    .banner strong { display: block; margin-top: 6px; font-size: 1.12rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.4; }
-    .banner em { display: block; margin-top: 4px; font-style: normal; font-size: .86rem; line-height: 1.6; color: rgba(255,255,255,.64); }
+    .banner .tag { font-size: .62rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--lime); }
+    .banner strong { display: block; margin-top: 5px; font-size: .98rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.42; }
+    .banner em { display: block; margin-top: 4px; font-style: normal; font-size: .8rem; line-height: 1.55; color: rgba(255,255,255,.64); }
     .banner .go {
       flex: none;
-      width: 46px;
-      height: 46px;
+      width: 38px;
+      height: 38px;
       display: grid;
       place-items: center;
       border-radius: 50%;
       background: #fff;
       color: var(--ink);
-      font-size: 1.1rem;
+      font-size: 1rem;
       font-weight: 700;
       transition: transform .25s var(--ease);
     }
@@ -197,9 +199,32 @@
       .poster { max-width: 520px; width: 100%; margin: 0 auto; }
       .seminar-body { padding: 4px 8px 10px; }
     }
+    @media (max-width: 860px) {
+      .banner { padding: 16px 14px 16px 16px; }
+      .banner .tag { display: block; letter-spacing: .12em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .banner strong { font-size: .92rem; }
+      .banner em { font-size: .76rem; }
+      .banner .go { width: 34px; height: 34px; }
+    }
+    @media (max-width: 640px) {
+      .more-grid {
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-auto-columns: 76%;
+        gap: 12px;
+        margin: 0 -20px;
+        padding: 0 20px 6px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding: 0 20px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      .more-grid::-webkit-scrollbar { display: none; }
+      .ev { scroll-snap-align: start; }
+    }
     @media (max-width: 768px) {
       .more-events { padding-top: 90px; }
-      .more-grid { grid-template-columns: 1fr; }
       .apply-row .btn { width: 100%; }
       .apply-dialog { width: 100%; max-width: 100%; max-height: 92dvh; margin: auto 0 0; border-radius: 24px 24px 0 0; }
       @keyframes pop { from { transform: translateY(40px); opacity: 0; } }
@@ -284,9 +309,21 @@
         <div class="more-grid">
           <article class="ev reveal">
             <div class="ev-img">
+              <img src="/style_casual.jpg" alt="캐주얼 코디" width="380" height="520" loading="lazy">
+            </div>
+            <a class="banner" href="/inner-styling">
+              <span class="txt">
+                <span class="tag">Inner Styling</span>
+                <strong>페블만의 이너 스타일링 체험해보기</strong>
+                <em>겉의 옷보다 먼저, 내면의 결로 나를 알아가는 시간</em>
+              </span>
+              <span class="go" aria-hidden="true">→</span>
+            </a>
+          </article>
+
+          <article class="ev reveal">
+            <div class="ev-img">
               <img src="/style_minimal.jpg" alt="미니멀 겨울 코디" width="375" height="520" loading="lazy">
-              <img src="/style_casual.jpg" alt="캐주얼 겨울 코디" width="380" height="520" loading="lazy">
-              <img src="/style_street.jpg" alt="스트릿 겨울 코디" width="385" height="510" loading="lazy">
             </div>
             <a class="banner" href="/consulting">
               <span class="txt">
@@ -301,7 +338,6 @@
           <article class="ev reveal">
             <div class="ev-img">
               <img src="/style_feminine.jpg" alt="페미닌 스타일 코디" width="385" height="510" loading="lazy">
-              <img src="/style_street.jpg" alt="스트릿 스타일 코디" width="385" height="510" loading="lazy">
             </div>
             <a class="banner" href="/test">
               <span class="txt">

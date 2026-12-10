@@ -11,7 +11,7 @@
 //   GET  /event-sheet               세미나 신청 현황 표 (Fashion Seminar)
 //   GET  /event-sheet/csv           같은 표를 엑셀용 CSV 파일로 내려받기
 //   GET  /eneagram-result           이너 스타일링 결과 표 (Inner Styling)
-//                                   — 아래로 내리면 50건씩 더 불러옵니다
+//                                   — 표 상자 안에서 내리면 50건씩 더 불러옵니다
 //   GET  /eneagram-result/rows      위 표가 쓰는 데이터 (JSON, 50건씩)
 //   GET  /eneagram-result/csv       같은 표를 CSV 파일로 내려받기
 //   POST <관리자 주소>/login         비밀번호 확인
@@ -570,20 +570,23 @@ function innerPage(stats, deleted) {
         <div class="stat"><h2>결과 유형</h2><ul>${bars(types, true)}</ul></div>
       </section>
 
-      <section class="table-wrap" aria-label="Inner Styling 결과 표">
-        <h2 class="table-title">Inner Styling <span>기록 ${total}건 · 최신 순 · 아래로 내리면 ${PAGE_SIZE}건씩 더 불러와요</span></h2>
-        <table class="inner">
-          <thead>
-            <tr>${lead.map((c) => `<th scope="col" rowspan="2">${c}</th>`).join('')}<th scope="colgroup" colspan="9" class="grp">유형별 점수</th>${tail.map((c) => `<th scope="col" rowspan="2">${c}</th>`).join('')}</tr>
-            <tr class="sub">${SCORE_COLS.map((c) => `<th scope="col">${c}</th>`).join('')}</tr>
-          </thead>
-          <tbody id="rows"></tbody>
-        </table>
-        <div class="loader">
-          <p id="loadStatus" role="status"></p>
-          <button id="loadMore" class="btn btn-line" type="button" hidden>다시 시도</button>
+      <section class="table-wrap inner-wrap" aria-label="Inner Styling 결과 표">
+        <h2 class="table-title">Inner Styling <span>기록 ${total}건 · 최신 순 · 표 안에서 내리면 ${PAGE_SIZE}건씩 더 불러와요</span></h2>
+        <!-- 기록 부분만 따로 스크롤돼요 (머리줄은 위에 고정) -->
+        <div class="table-scroll" id="tableBox" tabindex="0" aria-label="기록 목록, 스크롤해서 더 보기">
+          <table class="inner">
+            <thead>
+              <tr>${lead.map((c) => `<th scope="col" rowspan="2">${c}</th>`).join('')}<th scope="colgroup" colspan="9" class="grp">유형별 점수</th>${tail.map((c) => `<th scope="col" rowspan="2">${c}</th>`).join('')}</tr>
+              <tr class="sub">${SCORE_COLS.map((c) => `<th scope="col">${c}</th>`).join('')}</tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <div class="loader">
+            <p id="loadStatus" role="status"></p>
+            <button id="loadMore" class="btn btn-line" type="button" hidden>다시 시도</button>
+          </div>
+          <div id="sentinel" aria-hidden="true"></div>
         </div>
-        <div id="sentinel" aria-hidden="true"></div>
       </section>
       ${purgeSection('/eneagram-result', '데이터 파기',
         `스타일링 세션이 끝나면 모든 기록을 삭제해 주세요. 삭제하면 되돌릴 수 없어요.<br>
@@ -596,6 +599,11 @@ function innerPage(stats, deleted) {
     const statusEl = document.getElementById('loadStatus');
     const retry = document.getElementById('loadMore');
     const sentinel = document.getElementById('sentinel');
+    const box = document.getElementById('tableBox'); // 기록만 스크롤되는 상자
+    // 두 번째 머리줄(1형~9형)이 첫 줄 바로 아래에 붙어 고정되도록 첫 줄 높이를 잽니다
+    const fixHeader = () => box.style.setProperty('--h1', box.querySelector('th.grp').offsetHeight + 'px');
+    fixHeader();
+    addEventListener('resize', fixHeader);
     let next = 0;       // 0 = 처음부터, null = 끝까지 다 불러옴
     let loading = false;
     let failed = false;
@@ -613,7 +621,7 @@ function innerPage(stats, deleted) {
       tr.append(cell(r.keywords), cell(r.createdAt));
       return tr;
     };
-    const nearBottom = () => sentinel.getBoundingClientRect().top < innerHeight + 600;
+    const nearBottom = () => sentinel.getBoundingClientRect().top < box.getBoundingClientRect().bottom + 300;
 
     async function load() {
       if (loading || failed || next === null) return;
@@ -649,13 +657,14 @@ function innerPage(stats, deleted) {
       } finally {
         loading = false;
       }
-      if (!failed && next !== null && nearBottom()) load(); // 화면이 아직 안 찼으면 이어서
+      if (!failed && next !== null && nearBottom()) load(); // 상자가 아직 안 찼으면 이어서
     }
 
     retry.addEventListener('click', () => { failed = false; retry.hidden = true; load(); });
+    // 상자 안에서 바닥 300px 전에 닿으면 다음 50건
     new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) load();
-    }, { rootMargin: '600px 0px' }).observe(sentinel);
+    }, { root: box, rootMargin: '0px 0px 300px 0px' }).observe(sentinel);
     load();
   })();
   </script>`, ADMIN_CSS + INNER_CSS);
@@ -704,15 +713,20 @@ const INNER_CSS = `
     .stats.inner-stats { grid-template-columns: 220px 1fr; }
     .inner-stats ul { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); column-gap: 32px; }
     .inner-stats li { grid-template-columns: 150px 1fr 28px; }
-    table.inner { min-width: 1320px; }
+    /* 기록 부분만 스크롤되는 상자 — 머리줄 두 줄은 위에 고정 */
+    .table-wrap.inner-wrap { overflow: hidden; }
+    .table-scroll { max-height: min(70vh, 720px); overflow: auto; }
+    .table-scroll:focus-visible { outline: 2px solid var(--pebble); outline-offset: -2px; }
+    table.inner { min-width: 1320px; border-collapse: separate; border-spacing: 0; }
+    table.inner thead th { position: sticky; top: 0; z-index: 2; box-shadow: inset 0 -1px 0 var(--line); }
     table.inner th.grp { text-align: center; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
-    table.inner tr.sub th { padding: 8px 4px; text-align: center; font-size: .74rem; }
+    table.inner tr.sub th { top: var(--h1, 38px); padding: 8px 4px; text-align: center; font-size: .74rem; }
     table.inner tr.sub th:first-child { padding-left: 4px; color: var(--sub); }
     table.inner td.type { font-weight: 600; }
     table.inner td.dates { white-space: normal; min-width: 170px; max-width: 260px; line-height: 1.6; }
     table.inner td.score { padding: 13px 4px; min-width: 42px; text-align: center; font-variant-numeric: tabular-nums; color: var(--sub); }
     table.inner td.score.top { color: var(--ink); font-weight: 700; background: var(--pebble-tint); }
-    .loader { display: grid; justify-items: center; gap: 10px; padding: 16px 0 20px; border-top: 1px solid var(--line); }
+    .loader { position: sticky; left: 0; display: grid; justify-items: center; gap: 10px; padding: 16px 0 20px; border-top: 1px solid var(--line); }
     .loader p { min-height: 1.4em; font-size: .84rem; color: var(--mute); }
     #sentinel { height: 1px; }
     @media (max-width: 860px) { .stats.inner-stats { grid-template-columns: 1fr; } }
